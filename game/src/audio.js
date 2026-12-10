@@ -1,4 +1,4 @@
-// Pure Web Audio API procedural sound synthesizer (zero external audio files, safe offline & headless).
+// Pure Web Audio API procedural sound synthesizer including Magna-Flux hum and Citadel breach effects.
 export function createAudioEngine() {
   let ctx = null;
   let muted = false;
@@ -48,10 +48,10 @@ export function createAudioEngine() {
       if (muted) return;
       switch (kind) {
         case 'flipper':
-          tone(180, 95, 0.055, 'square', 0.055);
+          tone(185, 92, 0.055, 'square', 0.055);
           break;
         case 'launch':
-          tone(130, 520, 0.22, 'sawtooth', 0.08);
+          tone(130, 540, 0.22, 'sawtooth', 0.08);
           break;
         case 'bumper':
           tone(440, 210, 0.11, 'triangle', 0.12);
@@ -71,6 +71,17 @@ export function createAudioEngine() {
           break;
         case 'spinner':
           tone(980, 1180, 0.035, 'square', 0.035);
+          break;
+        case 'shield':
+          tone(760, 240, 0.16, 'sawtooth', 0.1);
+          break;
+        case 'breach':
+          tone(220, 880, 0.35, 'sawtooth', 0.11, 0);
+          tone(660, 1175, 0.28, 'triangle', 0.09, 0.1);
+          break;
+        case 'magna':
+          tone(210, 420, 0.18, 'sine', 0.09);
+          tone(640, 320, 0.18, 'triangle', 0.05, 0.04);
           break;
         case 'ramp':
           tone(392, 523, 0.14, 'triangle', 0.09, 0);

@@ -1,4 +1,4 @@
-// Astral Foundry playfield geometry: walls, arch, flippers, bumpers, ramps, targets, and lanes.
+// Widebody Elwin-inspired fan playfield: destructible Solar Citadel bash toy, upper-left whip flipper, Magna-Flux coil, twin ramps.
 import { TABLE } from './config.js';
 
 function sampleArc(cx, cy, rx, ry, startAngle, endAngle, steps) {
@@ -11,7 +11,7 @@ function sampleArc(cx, cy, rx, ry, startAngle, endAngle, steps) {
   return pts;
 }
 
-function polylineToSegments(pts, kind = 'wall', restitution = 0.52) {
+function polylineToSegments(pts, kind = 'wall', restitution = 0.54) {
   const segs = [];
   for (let i = 0; i < pts.length - 1; i += 1) {
     segs.push({
@@ -29,245 +29,259 @@ function polylineToSegments(pts, kind = 'wall', restitution = 0.52) {
 export function buildTableLayout() {
   const walls = [];
 
-  // Outer dome arch connecting left wall (x=22, y=248) around top to outer plunger wall (x=548, y=248).
-  const domePts = sampleArc(285, 248, 263, 224, Math.PI, Math.PI * 2, 36);
+  // Widebody dome arch spanning x=24..706 around the top orbit.
+  const domePts = sampleArc(365, 250, 341, 224, Math.PI, Math.PI * 2, 42);
   walls.push(...polylineToSegments(domePts, 'wall', 0.56));
 
-  // Left outer cabinet wall and lower funnel apron into the drain.
+  // Left outer cabinet wall and lower funnel apron into the central drain.
   walls.push(...polylineToSegments([
-    { x: 22, y: 248 },
-    { x: 22, y: 694 },
-    { x: 170, y: 794 },
-    { x: 170, y: 842 },
-  ], 'wall', 0.5));
-
-  // Right plunger outer wall and bottom stopper.
-  walls.push(...polylineToSegments([
-    { x: 548, y: 248 },
-    { x: 548, y: 808 },
-    { x: 504, y: 808 },
-  ], 'wall', 0.45));
-
-  // Divider wall separating main playfield (x<=504) and plunger shooter lane (x=504..548).
-  // Leaves an open top exit window above y=182 where the dome curves left.
-  walls.push(...polylineToSegments([
-    { x: 504, y: 214 },
-    { x: 504, y: 694 },
-    { x: 356, y: 794 },
-    { x: 356, y: 842 },
+    { x: 24, y: 250 },
+    { x: 24, y: 690 },
+    { x: 230, y: 794 },
+    { x: 230, y: 842 },
   ], 'wall', 0.52));
 
-  // Top one-way gate at the shooter lane exit so balls cannot fall back into the shooter lane.
+  // Right plunger outer wall and bottom spring stopper.
+  walls.push(...polylineToSegments([
+    { x: 706, y: 250 },
+    { x: 706, y: 808 },
+    { x: 660, y: 808 },
+  ], 'wall', 0.45));
+
+  // Divider wall separating widebody playfield (x<=660) from right shooter lane (x=660..706).
+  walls.push(...polylineToSegments([
+    { x: 660, y: 212 },
+    { x: 660, y: 690 },
+    { x: 454, y: 794 },
+    { x: 454, y: 842 },
+  ], 'wall', 0.52));
+
+  // Top one-way gate at shooter exit prevents balls bouncing back into plunger lane.
   const oneWayGate = {
-    ax: 504,
-    ay: 214,
-    bx: 526,
+    ax: 660,
+    ay: 212,
+    bx: 684,
     by: 132,
-    normalX: 0.96,
-    normalY: 0.27,
   };
 
-  // Upper A-R-C lane dividers (between x=165 and x=345).
-  const laneDividers = [
-    [{ x: 214, y: 92 }, { x: 214, y: 146 }],
-    [{ x: 274, y: 92 }, { x: 274, y: 146 }],
-  ];
-  for (const div of laneDividers) {
-    walls.push(...polylineToSegments(div, 'post', 0.65));
-  }
-  // Left & right guide cheeks around A-R-C lanes.
-  walls.push(...polylineToSegments([{ x: 148, y: 102 }, { x: 154, y: 150 }], 'post', 0.62));
-  walls.push(...polylineToSegments([{ x: 340, y: 102 }, { x: 334, y: 150 }], 'post', 0.62));
+  // Top A-R-C orbit lane dividers (centered over upper arch).
+  walls.push(...polylineToSegments([{ x: 286, y: 92 }, { x: 286, y: 146 }], 'post', 0.65));
+  walls.push(...polylineToSegments([{ x: 364, y: 92 }, { x: 364, y: 146 }], 'post', 0.65));
+  walls.push(...polylineToSegments([{ x: 214, y: 104 }, { x: 222, y: 150 }], 'post', 0.62));
+  walls.push(...polylineToSegments([{ x: 438, y: 104 }, { x: 430, y: 150 }], 'post', 0.62));
 
-  // Left & Right Inlane / Outlane guide rails.
-  // Left inlane rail directs ball straight onto left main flipper.
+  // Left & Right Inlane rails feeding smoothly to main flippers.
   walls.push(...polylineToSegments([
-    { x: 64, y: 562 },
-    { x: 64, y: 668 },
-    { x: 162, y: 734 },
-  ], 'rail', 0.4));
+    { x: 78, y: 554 },
+    { x: 78, y: 662 },
+    { x: 224, y: 734 },
+  ], 'rail', 0.42));
 
-  // Right inlane rail directs ball straight onto right main flipper.
   walls.push(...polylineToSegments([
-    { x: 462, y: 562 },
-    { x: 462, y: 668 },
-    { x: 364, y: 734 },
-  ], 'rail', 0.4));
+    { x: 606, y: 554 },
+    { x: 606, y: 662 },
+    { x: 460, y: 734 },
+  ], 'rail', 0.42));
 
-  // Left & Right Slingshots (triangular elastic kickers above the inlanes).
+  // Left & Right Slingshots.
   const slingshots = [
     {
       id: 'sling-left',
-      pts: [{ x: 102, y: 556 }, { x: 102, y: 646 }, { x: 162, y: 688 }],
-      activeEdge: { ax: 102, ay: 556, bx: 162, by: 688 },
+      pts: [{ x: 130, y: 548 }, { x: 130, y: 642 }, { x: 218, y: 692 }],
+      activeEdge: { ax: 130, ay: 548, bx: 218, by: 692 },
       flash: 0,
     },
     {
       id: 'sling-right',
-      pts: [{ x: 424, y: 556 }, { x: 424, y: 646 }, { x: 364, y: 688 }],
-      activeEdge: { ax: 424, ay: 556, bx: 364, by: 688 },
+      pts: [{ x: 554, y: 548 }, { x: 554, y: 642 }, { x: 466, y: 692 }],
+      activeEdge: { ax: 554, ay: 548, bx: 466, by: 692 },
       flash: 0,
     },
   ];
   for (const s of slingshots) {
-    // Back/bottom passive edges of each slingshot triangle.
     walls.push({ ax: s.pts[0].x, ay: s.pts[0].y, bx: s.pts[1].x, by: s.pts[1].y, kind: 'wall', restitution: 0.55 });
     walls.push({ ax: s.pts[1].x, ay: s.pts[1].y, bx: s.pts[2].x, by: s.pts[2].y, kind: 'wall', restitution: 0.55 });
   }
 
-  // Guide posts protecting slingshots and upper flipper pocket.
+  // Guide posts protecting slingshots, orbits, and upper-left flipper pocket.
   const posts = [
-    { x: 162, y: 734, r: 7 },
-    { x: 364, y: 734, r: 7 },
-    { x: 64, y: 558, r: 6 },
-    { x: 462, y: 558, r: 6 },
-    { x: 102, y: 554, r: 6 },
-    { x: 424, y: 554, r: 6 },
-    { x: 126, y: 312, r: 8 },
-    { x: 398, y: 294, r: 8 },
+    { x: 224, y: 734, r: 7 },
+    { x: 460, y: 734, r: 7 },
+    { x: 78, y: 550, r: 6.5 },
+    { x: 606, y: 550, r: 6.5 },
+    { x: 130, y: 546, r: 6.5 },
+    { x: 554, y: 546, r: 6.5 },
+    { x: 174, y: 294, r: 8 },
+    { x: 528, y: 318, r: 8 },
   ];
 
-  // Three Starcore Pop Bumpers in classic triangle.
-  const bumpers = [
-    { id: 0, x: 204, y: 222, r: 23, label: 'SOL', flash: 0, scale: 1 },
-    { id: 1, x: 294, y: 214, r: 23, label: 'NOVA', flash: 0, scale: 1 },
-    { id: 2, x: 250, y: 288, r: 24, label: 'CORE', flash: 0, scale: 1 },
+  // Centerpiece Destructible Landmark: Solar Citadel (x=320, y=268) with 3 Shield Plates.
+  const citadel = {
+    x: 320,
+    y: 268,
+    r: 36,
+    breached: false,
+    pulse: 0,
+  };
+
+  const citadelShields = [
+    { id: 0, label: 'S1', ax: 274, ay: 282, bx: 298, by: 308, intact: true, flash: 0 },
+    { id: 1, label: 'S2', ax: 304, ay: 310, bx: 336, by: 310, intact: true, flash: 0 },
+    { id: 2, label: 'S3', ax: 342, ay: 308, bx: 366, by: 282, intact: true, flash: 0 },
   ];
 
-  // Crucible Magnetic Saucer (center-upper lock pocket).
+  // Solar Core Magnetic Saucer inside the breached Citadel.
   const saucer = {
-    x: 158,
-    y: 258,
-    r: 17,
+    x: 320,
+    y: 268,
+    r: 19,
     holdTimer: 0,
     cooldown: 0,
     heldBallId: null,
     pulse: 0,
   };
 
-  // Top A-R-C Rollover Sensors.
+  // Three Starcore Pop Bumpers arranged in the upper-right Elwin cluster.
+  const bumpers = [
+    { id: 0, x: 454, y: 212, r: 24, label: 'SOL', flash: 0, scale: 1 },
+    { id: 1, x: 534, y: 226, r: 24, label: 'NOVA', flash: 0, scale: 1 },
+    { id: 2, x: 492, y: 284, r: 25, label: 'CORE', flash: 0, scale: 1 },
+  ];
+
+  // Player-activated Magna-Flux Electromagnet (right-midfield tactical catch).
+  const magnaFlux = {
+    x: 520,
+    y: 416,
+    r: 36,
+    captureR: 15,
+    heldBallId: null,
+    active: false,
+    flash: 0,
+  };
+
+  // Top A-R-C Rollover Lanes.
   const rollovers = [
-    { id: 0, letter: 'A', x: 184, y: 122, r: 14, lit: false, flash: 0 },
-    { id: 1, letter: 'R', x: 244, y: 122, r: 14, lit: false, flash: 0 },
-    { id: 2, letter: 'C', x: 304, y: 122, r: 14, lit: false, flash: 0 },
+    { id: 0, letter: 'A', x: 252, y: 122, r: 15, lit: false, flash: 0 },
+    { id: 1, letter: 'R', x: 325, y: 122, r: 15, lit: false, flash: 0 },
+    { id: 2, letter: 'C', x: 398, y: 122, r: 15, lit: false, flash: 0 },
   ];
 
   // Left 3-Bank Drop Targets (F-O-R).
   const dropTargets = [
-    { id: 0, letter: 'F', ax: 56, ay: 342, bx: 68, by: 368, down: false, flash: 0 },
-    { id: 1, letter: 'O', ax: 71, ay: 376, bx: 83, by: 402, down: false, flash: 0 },
-    { id: 2, letter: 'R', ax: 86, ay: 410, bx: 98, by: 436, down: false, flash: 0 },
+    { id: 0, letter: 'F', ax: 56, ay: 326, bx: 68, by: 352, down: false, flash: 0 },
+    { id: 1, letter: 'O', ax: 71, ay: 360, bx: 83, by: 386, down: false, flash: 0 },
+    { id: 2, letter: 'R', ax: 86, ay: 394, bx: 98, by: 420, down: false, flash: 0 },
   ];
 
   // Right 2-Bank Standup Targets (G-E).
   const standupTargets = [
-    { id: 0, letter: 'G', ax: 452, ay: 326, bx: 444, by: 356, lit: false, flash: 0 },
-    { id: 1, letter: 'E', ax: 440, ay: 366, bx: 432, by: 396, lit: false, flash: 0 },
+    { id: 0, letter: 'G', ax: 610, ay: 344, bx: 602, by: 374, lit: false, flash: 0 },
+    { id: 1, letter: 'E', ax: 596, ay: 384, bx: 588, by: 414, lit: false, flash: 0 },
   ];
 
-  // Right Orbit Spinner.
+  // Right Orbit Spinner (ideal target for Upper-Left Flipper cross-shot!).
   const spinner = {
-    ax: 430,
-    ay: 214,
-    bx: 472,
-    by: 214,
+    ax: 576,
+    ay: 244,
+    bx: 626,
+    by: 244,
     spinVel: 0,
     angle: 0,
   };
 
-  // Elevated Ramps: spline paths on layer 1 returning cleanly to left/right inlanes.
+  // Two Elevated 2.5D Transparent & Wireform Ramps returning cleanly to Left/Right Inlanes.
   const ramps = [
     {
-      id: 'left-nebula',
+      id: 'nebula-arch',
       name: 'NEBULA RAMP',
       color: '#3df5e6',
-      entry: { x: 108, y: 204, r: 22, minVy: -220 },
-      exitInlane: { x: 82, y: 586, vx: 0, vy: 210 },
+      entry: { x: 148, y: 204, r: 24 },
+      exitInlane: { x: 102, y: 582, vx: 0, vy: 215 },
       path: [
-        { x: 108, y: 204 },
-        { x: 82, y: 134 },
-        { x: 130, y: 68 },
-        { x: 256, y: 56 },
-        { x: 374, y: 98 },
-        { x: 370, y: 186 },
-        { x: 196, y: 392 },
-        { x: 82, y: 530 },
-        { x: 82, y: 586 },
+        { x: 148, y: 204 },
+        { x: 112, y: 130 },
+        { x: 186, y: 66 },
+        { x: 348, y: 58 },
+        { x: 492, y: 98 },
+        { x: 486, y: 168 },
+        { x: 248, y: 392 },
+        { x: 102, y: 526 },
+        { x: 102, y: 582 },
       ],
       flash: 0,
     },
     {
-      id: 'right-foundry',
-      name: 'FOUNDRY SPIRAL',
+      id: 'forge-bridge',
+      name: 'FORGE BRIDGE',
       color: '#ff4fa3',
-      entry: { x: 366, y: 218, r: 22, minVy: -220 },
-      exitInlane: { x: 444, y: 586, vx: 0, vy: 210 },
+      entry: { x: 404, y: 212, r: 24 },
+      exitInlane: { x: 582, y: 582, vx: 0, vy: 215 },
       path: [
-        { x: 366, y: 218 },
-        { x: 396, y: 132 },
-        { x: 324, y: 66 },
-        { x: 188, y: 66 },
-        { x: 96, y: 132 },
-        { x: 120, y: 244 },
-        { x: 316, y: 406 },
-        { x: 444, y: 530 },
-        { x: 444, y: 586 },
+        { x: 404, y: 212 },
+        { x: 432, y: 126 },
+        { x: 364, y: 68 },
+        { x: 216, y: 74 },
+        { x: 140, y: 154 },
+        { x: 174, y: 274 },
+        { x: 422, y: 406 },
+        { x: 582, y: 526 },
+        { x: 582, y: 582 },
       ],
       flash: 0,
     },
   ];
 
-  // Three Flippers: Left main, Right main, and Upper-Right cross-shot flipper.
+  // Three Flippers: Left main, Right main, and Upper-Left Whip Flipper (aims across to Forge Bridge & Spinner!).
   const flippers = [
     {
       id: 'left',
       side: 'left',
-      pivotX: 166,
+      pivotX: 226,
       pivotY: 736,
-      length: 76,
-      baseR: 9,
-      tipR: 5.5,
-      restAngle: 0.49,
+      length: 92,
+      baseR: 10,
+      tipR: 6,
+      restAngle: 0.48,
       activeAngle: -0.56,
-      angle: 0.49,
-      prevAngle: 0.49,
+      angle: 0.48,
+      prevAngle: 0.48,
       angularVel: 0,
     },
     {
       id: 'right',
       side: 'right',
-      pivotX: 360,
+      pivotX: 458,
       pivotY: 736,
-      length: 76,
-      baseR: 9,
-      tipR: 5.5,
-      restAngle: Math.PI - 0.49,
+      length: 92,
+      baseR: 10,
+      tipR: 6,
+      restAngle: Math.PI - 0.48,
       activeAngle: Math.PI + 0.56,
-      angle: Math.PI - 0.49,
-      prevAngle: Math.PI - 0.49,
+      angle: Math.PI - 0.48,
+      prevAngle: Math.PI - 0.48,
       angularVel: 0,
     },
     {
-      id: 'upper-right',
-      side: 'right',
-      pivotX: 454,
-      pivotY: 468,
-      length: 56,
-      baseR: 7.5,
-      tipR: 4.5,
-      restAngle: Math.PI - 0.58,
-      activeAngle: Math.PI + 0.44,
-      angle: Math.PI - 0.58,
-      prevAngle: Math.PI - 0.58,
+      id: 'upper-left',
+      side: 'left',
+      pivotX: 102,
+      pivotY: 454,
+      length: 64,
+      baseR: 8,
+      tipR: 5,
+      restAngle: 0.56,
+      activeAngle: -0.46,
+      angle: 0.56,
+      prevAngle: 0.56,
       angularVel: 0,
     },
   ];
 
-  // Left Outlane Kickback zone.
+  // Left Outlane Kickback defense.
   const kickback = {
-    x: 42,
-    y: 670,
-    r: 16,
+    x: 50,
+    y: 666,
+    r: 17,
     flash: 0,
   };
 
@@ -278,8 +292,11 @@ export function buildTableLayout() {
     oneWayGate,
     posts,
     slingshots,
-    bumpers,
+    citadel,
+    citadelShields,
     saucer,
+    bumpers,
+    magnaFlux,
     rollovers,
     dropTargets,
     standupTargets,

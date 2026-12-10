@@ -1,4 +1,4 @@
-// Application entry point: initializes table, audio, HUD, input, and fixed-step game loop.
+// Application entry point: initializes widebody table, audio, HUD, input, and fixed-step loop.
 import { MODE_OVER, MODE_PAUSED, MODE_PLAYING, MODE_TITLE, PHYSICS } from './config.js';
 import { createRng } from './rng.js';
 import { buildTableLayout } from './table.js';
@@ -47,6 +47,9 @@ const hud = createHudController(document, {
       resetTableForNewGame(table, state);
     }
     if (inputCtrl) inputCtrl.setPlungerButton(held);
+  },
+  onMagnaPress(held) {
+    if (inputCtrl) inputCtrl.setMagnaButton(held);
   },
 });
 

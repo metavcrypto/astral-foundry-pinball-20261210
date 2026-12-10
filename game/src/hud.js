@@ -1,4 +1,4 @@
-// Cabinet DOM HUD controller: updates scoreboards, DMD, lamps, overlays, and buttons.
+// Cabinet DOM HUD controller: syncs score, Citadel shield lamps, Magna-Flux charge, DMD, and overlays.
 import { MODE_OVER, MODE_PAUSED, MODE_TITLE, MULTIPLIER_STEPS, PHYSICS } from './config.js';
 
 function fmt(num) {
@@ -17,6 +17,11 @@ export function createHudController(doc, handlers) {
       doc.getElementById('ball-pip-1'),
       doc.getElementById('ball-pip-2'),
       doc.getElementById('ball-pip-3'),
+    ],
+    shields: [
+      doc.getElementById('lamp-shield-0'),
+      doc.getElementById('lamp-shield-1'),
+      doc.getElementById('lamp-shield-2'),
     ],
     lanes: [
       doc.getElementById('lamp-lane-0'),
@@ -46,6 +51,8 @@ export function createHudController(doc, handlers) {
     badgeKickback: doc.getElementById('badge-kickback'),
     tiltFill: doc.getElementById('tilt-bar-fill'),
     tiltLabel: doc.getElementById('tilt-label'),
+    magnaFill: doc.getElementById('magna-fill'),
+    magnaPct: doc.getElementById('magna-pct'),
     plungerFill: doc.getElementById('plunger-fill'),
     plungerPct: doc.getElementById('plunger-pct'),
     titleOverlay: doc.getElementById('title-overlay'),
@@ -53,12 +60,14 @@ export function createHudController(doc, handlers) {
     summaryOverlay: doc.getElementById('summary-overlay'),
     sumFinal: doc.getElementById('summary-final-score'),
     sumBase: doc.getElementById('sum-base'),
+    sumCitadel: doc.getElementById('sum-citadel'),
     sumRamps: doc.getElementById('sum-ramps'),
     sumJackpots: doc.getElementById('sum-jackpots'),
     sumMult: doc.getElementById('sum-mult'),
     sumHigh: doc.getElementById('sum-high'),
     btnSound: doc.getElementById('btn-sound'),
     btnLaunch: doc.getElementById('btn-launch'),
+    btnMagna: doc.getElementById('btn-magna'),
   };
 
   doc.getElementById('btn-play-start').addEventListener('click', handlers.onStart);
@@ -70,7 +79,11 @@ export function createHudController(doc, handlers) {
   el.btnSound.addEventListener('click', handlers.onToggleSound);
 
   el.btnLaunch.addEventListener('pointerdown', () => handlers.onPlungerPress(true));
-  doc.addEventListener('pointerup', () => handlers.onPlungerPress(false));
+  el.btnMagna.addEventListener('pointerdown', () => handlers.onMagnaPress(true));
+  doc.addEventListener('pointerup', () => {
+    handlers.onPlungerPress(false);
+    handlers.onMagnaPress(false);
+  });
 
   return {
     sync(table, state) {
@@ -86,6 +99,7 @@ export function createHudController(doc, handlers) {
         el.lanes[i].classList.toggle('lit', table.rollovers[i].lit);
         el.drops[i].classList.toggle('lit', table.dropTargets[i].down);
         el.locks[i].classList.toggle('lit', i < state.locksCollected || state.multiballActive);
+        el.shields[i].className = `lamp-dot ${table.citadelShields[i].intact ? 'lit-shield' : 'broken'}`;
       }
       for (let i = 0; i < 2; i += 1) {
         el.stands[i].classList.toggle('lit', table.standupTargets[i].lit);
@@ -99,7 +113,7 @@ export function createHudController(doc, handlers) {
       el.statJackpots.textContent = String(state.jackpots);
       el.statBallsLive.textContent = String(state.balls.length);
 
-      const saveOn = state.ballSaveTimer > 0 && !state.tilted;
+      const saveOn = state.ballSaveTimer > 0 && !state.tilted && state.mode !== MODE_OVER;
       el.badgeBallSave.className = `status-badge ${saveOn ? 'lit-cyan' : ''}`;
       el.badgeBallSave.textContent = saveOn ? `BALL SAVE ${Math.ceil(state.ballSaveTimer)}S` : 'BALL SAVE OFF';
 
@@ -110,11 +124,15 @@ export function createHudController(doc, handlers) {
       el.tiltFill.style.width = `${tiltPct}%`;
       el.tiltLabel.textContent = state.tilted ? 'TILTED' : tiltPct >= 45 ? 'DANGER' : 'STEADY';
 
+      const mPct = Math.round(state.magnaCharge * 100);
+      el.magnaFill.style.width = `${mPct}%`;
+      el.magnaPct.textContent = `${mPct}%`;
+
       const pPct = Math.round(state.plungerPower * 100);
       el.plungerFill.style.width = `${pPct}%`;
       el.plungerPct.textContent = `${pPct}%`;
 
-      el.btnSound.textContent = state.soundMuted ? 'SOUND: OFF' : 'SOUND: ON';
+      el.btnSound.textContent = state.soundMuted ? 'SND: OFF' : 'SND: ON';
 
       el.titleOverlay.classList.toggle('hidden', state.mode !== MODE_TITLE);
       el.pauseOverlay.classList.toggle('hidden', state.mode !== MODE_PAUSED);
@@ -123,6 +141,7 @@ export function createHudController(doc, handlers) {
       if (state.mode === MODE_OVER) {
         el.sumFinal.textContent = fmt(state.score);
         el.sumBase.textContent = fmt(state.baseScore);
+        el.sumCitadel.textContent = fmt(state.citadelScore);
         el.sumRamps.textContent = fmt(state.rampScore);
         el.sumJackpots.textContent = String(state.jackpots);
         el.sumMult.textContent = `${state.maxMultReached}X`;

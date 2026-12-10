@@ -1,4 +1,4 @@
-// Substepped 2D pinball physics: walls, rotating capsule flippers, multiball, ramps, saucer, and plunger.
+// Substepped 2D pinball physics: widebody 720x840, destructible Citadel shields, Magna-Flux catch, upper-left whip flipper.
 import { PHYSICS, TABLE } from './config.js';
 
 function clamp(v, min, max) {
@@ -59,6 +59,7 @@ export function createBall(id, x = TABLE.plungerX, y = 782) {
     rampTotal: 0,
     rampSpeed: 0,
     saucerHold: false,
+    magnaHold: false,
     rolloverCooldown: [0, 0, 0],
     spinnerInside: false,
     trail: [],
@@ -68,7 +69,7 @@ export function createBall(id, x = TABLE.plungerX, y = 782) {
 export function stepPhysics(table, state, input, dt, events, rng) {
   const subDt = dt / PHYSICS.substeps;
 
-  // Decay visual flashes and tilt meter.
+  // Decay flashes and tilt charge.
   state.tiltCharge = Math.max(0, state.tiltCharge - PHYSICS.tiltDecayPerSec * dt);
   if (table.saucer.cooldown > 0) table.saucer.cooldown = Math.max(0, table.saucer.cooldown - dt);
   if (table.kickback.flash > 0) table.kickback.flash = Math.max(0, table.kickback.flash - dt);
@@ -80,22 +81,42 @@ export function stepPhysics(table, state, input, dt, events, rng) {
   for (const r of table.rollovers) r.flash = Math.max(0, r.flash - dt * 3);
   for (const d of table.dropTargets) d.flash = Math.max(0, d.flash - dt * 4);
   for (const st of table.standupTargets) st.flash = Math.max(0, st.flash - dt * 4);
+  for (const sh of table.citadelShields) sh.flash = Math.max(0, sh.flash - dt * 4);
   for (const rm of table.ramps) rm.flash = Math.max(0, rm.flash - dt * 2.4);
 
-  // Spinner inertia decay.
+  // Magna-Flux electromagnet activation & charge budget.
+  const canMagna = !state.tilted && input.magnaHeld && state.magnaCharge > 0.03;
+  table.magnaFlux.active = canMagna;
+  if (canMagna) {
+    state.magnaCharge = Math.max(0, state.magnaCharge - PHYSICS.magnaDrainPerSec * dt);
+  } else {
+    state.magnaCharge = Math.min(1, state.magnaCharge + PHYSICS.magnaRechargePerSec * dt);
+    if (table.magnaFlux.heldBallId !== null) {
+      const held = state.balls.find((b) => b.id === table.magnaFlux.heldBallId);
+      if (held) {
+        held.magnaHold = false;
+        held.vx = -PHYSICS.magnaReleaseSpeed * 0.86;
+        held.vy = -PHYSICS.magnaReleaseSpeed * 0.52;
+        events.push({ type: 'magna_release', x: held.x, y: held.y });
+      }
+      table.magnaFlux.heldBallId = null;
+    }
+  }
+
+  // Spinner rotation & revolution detection.
   if (Math.abs(table.spinner.spinVel) > 0.2) {
     const prevRevs = Math.floor(Math.abs(table.spinner.angle) / Math.PI);
     table.spinner.angle += table.spinner.spinVel * dt;
     const newRevs = Math.floor(Math.abs(table.spinner.angle) / Math.PI);
     if (newRevs > prevRevs) {
-      events.push({ type: 'spinner', revs: newRevs - prevRevs, x: 451, y: 214 });
+      events.push({ type: 'spinner', revs: newRevs - prevRevs, x: 600, y: 244 });
     }
     table.spinner.spinVel *= Math.pow(0.24, dt);
   } else {
     table.spinner.spinVel = 0;
   }
 
-  // Handle plunger charging and release for any ball resting in shooter lane.
+  // Plunger charging and launch.
   const shooterBall = state.balls.find((b) => b.inShooterLane && b.y > 720 && Math.abs(b.vy) < 40);
   if (input.plungerHeld && !state.tilted) {
     state.plungerPower = Math.min(1, state.plungerPower + dt * 1.15);
@@ -109,13 +130,13 @@ export function stepPhysics(table, state, input, dt, events, rng) {
     state.plungerPower = 0;
   }
 
-  // Handle nudge impulse.
+  // Nudge impulse.
   if (input.nudgePressed && !state.tilted) {
     state.tiltCharge += 0.92;
     state.shakeTimer = 0.16;
     state.shakeStrength = 5;
     for (const ball of state.balls) {
-      if (ball.layer === 0 && !ball.saucerHold) {
+      if (ball.layer === 0 && !ball.saucerHold && !ball.magnaHold) {
         ball.vx += (input.nudgeDir || (rng.next() < 0.5 ? -1 : 1)) * PHYSICS.nudgeImpulseX;
         ball.vy += PHYSICS.nudgeImpulseY;
       }
@@ -123,7 +144,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
     events.push({ type: 'nudge', charge: state.tiltCharge });
   }
 
-  // Handle saucer hold timer and clean angled eject toward upper-right / center.
+  // Solar Core saucer hold timer and clean angled eject.
   if (table.saucer.heldBallId !== null) {
     table.saucer.holdTimer -= dt;
     table.saucer.pulse += dt * 10;
@@ -131,18 +152,17 @@ export function stepPhysics(table, state, input, dt, events, rng) {
       const held = state.balls.find((b) => b.id === table.saucer.heldBallId);
       if (held) {
         held.saucerHold = false;
-        held.vx = rng.range(240, 320);
-        held.vy = rng.range(380, 450);
+        held.vx = rng.range(-120, 140);
+        held.vy = rng.range(430, 500);
         events.push({ type: 'saucer_eject', x: table.saucer.x, y: table.saucer.y });
       }
       table.saucer.heldBallId = null;
-      table.saucer.cooldown = 0.9;
+      table.saucer.cooldown = 0.95;
     }
   }
 
   // Run physics substeps.
   for (let step = 0; step < PHYSICS.substeps; step += 1) {
-    // Rotate flippers smoothly and record angular velocity.
     for (const f of table.flippers) {
       f.prevAngle = f.angle;
       const pressed = !state.tilted && (f.side === 'left' ? input.leftFlipper : input.rightFlipper);
@@ -150,15 +170,11 @@ export function stepPhysics(table, state, input, dt, events, rng) {
       const rate = pressed ? PHYSICS.flipperSpeedUp : PHYSICS.flipperSpeedDown;
       const diff = target - f.angle;
       const maxDelta = rate * subDt;
-      if (Math.abs(diff) <= maxDelta) {
-        f.angle = target;
-      } else {
-        f.angle += Math.sign(diff) * maxDelta;
-      }
+      if (Math.abs(diff) <= maxDelta) f.angle = target;
+      else f.angle += Math.sign(diff) * maxDelta;
       f.angularVel = (f.angle - f.prevAngle) / subDt;
     }
 
-    // Update each ball.
     for (const ball of state.balls) {
       for (let i = 0; i < 3; i += 1) {
         if (ball.rolloverCooldown[i] > 0) ball.rolloverCooldown[i] -= subDt;
@@ -172,14 +188,22 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         continue;
       }
 
-      // Layer 1: Elevated transparent ramp traversal.
+      if (ball.magnaHold) {
+        ball.x += (table.magnaFlux.x - ball.x) * Math.min(1, 18 * subDt);
+        ball.y += (table.magnaFlux.y - ball.y) * Math.min(1, 18 * subDt);
+        ball.vx = 0;
+        ball.vy = 0;
+        continue;
+      }
+
+      // Layer 1: Elevated transparent wireform ramp traversal.
       if (ball.layer === 1) {
         const ramp = table.ramps.find((r) => r.id === ball.rampId);
         if (!ramp) {
           ball.layer = 0;
           continue;
         }
-        ball.rampSpeed = Math.max(460, Math.min(760, ball.rampSpeed + 110 * subDt));
+        ball.rampSpeed = Math.max(480, Math.min(780, ball.rampSpeed + 110 * subDt));
         ball.rampDist += ball.rampSpeed * subDt;
         const sample = samplePolylinePoint(ramp.path, ball.rampDist);
         ball.x = sample.x;
@@ -198,11 +222,30 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         continue;
       }
 
-      // Layer 0: Integrate gravity and drag.
+      // Layer 0: Gravity, air drag, and active Magna-Flux magnetic pull.
       ball.vy += PHYSICS.gravity * subDt;
       const dragFactor = 1 - PHYSICS.airDrag * subDt;
       ball.vx *= dragFactor;
       ball.vy *= dragFactor;
+
+      if (table.magnaFlux.active && !ball.inShooterLane) {
+        const dxM = table.magnaFlux.x - ball.x;
+        const dyM = table.magnaFlux.y - ball.y;
+        const distM = Math.hypot(dxM, dyM);
+        if (distM < table.magnaFlux.captureR && table.magnaFlux.heldBallId === null) {
+          ball.magnaHold = true;
+          ball.vx = 0;
+          ball.vy = 0;
+          table.magnaFlux.heldBallId = ball.id;
+          events.push({ type: 'magna_catch', x: table.magnaFlux.x, y: table.magnaFlux.y });
+          continue;
+        }
+        if (distM < table.magnaFlux.r * 2.2 && distM > 1) {
+          const pull = (PHYSICS.magnaPullStrength * (1 - distM / (table.magnaFlux.r * 2.3))) / distM;
+          ball.vx += dxM * pull * subDt;
+          ball.vy += dyM * pull * subDt;
+        }
+      }
 
       const spd = Math.hypot(ball.vx, ball.vy);
       if (spd > PHYSICS.maxSpeed) {
@@ -214,12 +257,10 @@ export function stepPhysics(table, state, input, dt, events, rng) {
       ball.x += ball.vx * subDt;
       ball.y += ball.vy * subDt;
 
-      // Track whether ball has exited the right shooter lane.
       if (ball.inShooterLane && ball.x < TABLE.playfieldRight - ball.r - 4) {
         ball.inShooterLane = false;
       }
 
-      // Plunger floor support inside shooter lane.
       if (ball.inShooterLane) {
         const restY = 782 + state.plungerPower * 16;
         if (ball.y > restY) {
@@ -247,7 +288,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // One-way gate blocks re-entry from playfield into shooter lane.
+      // One-way gate at shooter lane exit.
       if (!ball.inShooterLane) {
         const g = table.oneWayGate;
         const cp = closestPointOnSegment(ball.x, ball.y, g.ax, g.ay, g.bx, g.by);
@@ -267,7 +308,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against guide posts.
+      // Guide posts.
       for (const p of table.posts) {
         const dx = ball.x - p.x;
         const dy = ball.y - p.y;
@@ -286,7 +327,32 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against Slingshots (active diagonal elastic face kicks strongly).
+      // Destructible Solar Citadel Shield Plates (3 curved front armor plates).
+      for (const sh of table.citadelShields) {
+        if (!sh.intact) continue;
+        const cp = closestPointOnSegment(ball.x, ball.y, sh.ax, sh.ay, sh.bx, sh.by);
+        const dx = ball.x - cp.x;
+        const dy = ball.y - cp.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < ball.r + 4 && dist > 1e-6) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          ball.x += nx * (ball.r + 4 - dist);
+          ball.y += ny * (ball.r + 4 - dist);
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            ball.vx -= 1.72 * vn * nx;
+            ball.vy -= 1.72 * vn * ny;
+          }
+          if (!state.tilted) {
+            sh.intact = false;
+            sh.flash = 1;
+            events.push({ type: 'citadel_shield', shield: sh, x: cp.x, y: cp.y });
+          }
+        }
+      }
+
+      // Slingshots.
       for (const s of table.slingshots) {
         const e = s.activeEdge;
         const cp = closestPointOnSegment(ball.x, ball.y, e.ax, e.ay, e.bx, e.by);
@@ -313,7 +379,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against Pop Bumpers.
+      // Pop Bumpers.
       for (const b of table.bumpers) {
         const dx = ball.x - b.x;
         const dy = ball.y - b.y;
@@ -340,18 +406,18 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against active Drop Targets (F-O-R).
+      // Drop Targets (F-O-R).
       for (const dtTarget of table.dropTargets) {
         if (dtTarget.down) continue;
         const cp = closestPointOnSegment(ball.x, ball.y, dtTarget.ax, dtTarget.ay, dtTarget.bx, dtTarget.by);
         const dx = ball.x - cp.x;
         const dy = ball.y - cp.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < ball.r + 3 && dist > 1e-6) {
+        if (dist < ball.r + 3.5 && dist > 1e-6) {
           const nx = dx / dist;
           const ny = dy / dist;
-          ball.x += nx * (ball.r + 3 - dist);
-          ball.y += ny * (ball.r + 3 - dist);
+          ball.x += nx * (ball.r + 3.5 - dist);
+          ball.y += ny * (ball.r + 3.5 - dist);
           const vn = ball.vx * nx + ball.vy * ny;
           if (vn < 0) {
             ball.vx -= 1.65 * vn * nx;
@@ -365,17 +431,17 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against Standup Targets (G-E).
+      // Standup Targets (G-E).
       for (const st of table.standupTargets) {
         const cp = closestPointOnSegment(ball.x, ball.y, st.ax, st.ay, st.bx, st.by);
         const dx = ball.x - cp.x;
         const dy = ball.y - cp.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < ball.r + 3 && dist > 1e-6) {
+        if (dist < ball.r + 3.5 && dist > 1e-6) {
           const nx = dx / dist;
           const ny = dy / dist;
-          ball.x += nx * (ball.r + 3 - dist);
-          ball.y += ny * (ball.r + 3 - dist);
+          ball.x += nx * (ball.r + 3.5 - dist);
+          ball.y += ny * (ball.r + 3.5 - dist);
           const vn = ball.vx * nx + ball.vy * ny;
           if (vn < 0) {
             ball.vx -= 1.72 * vn * nx;
@@ -389,7 +455,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Collide against rotating Flippers (tapered capsule approximation).
+      // Rotating Flippers (Left main, Right main, Upper-Left whip).
       for (const f of table.flippers) {
         const tipX = f.pivotX + Math.cos(f.angle) * f.length;
         const tipY = f.pivotY + Math.sin(f.angle) * f.length;
@@ -405,7 +471,6 @@ export function stepPhysics(table, state, input, dt, events, rng) {
           ball.x += nx * (minDist - dist);
           ball.y += ny * (minDist - dist);
 
-          // Tangential surface velocity at contact point due to flipper rotation.
           const rx = cp.x - f.pivotX;
           const ry = cp.y - f.pivotY;
           const surfVx = -f.angularVel * ry;
@@ -414,19 +479,19 @@ export function stepPhysics(table, state, input, dt, events, rng) {
           const relVy = ball.vy - surfVy;
           const relVn = relVx * nx + relVy * ny;
           if (relVn < 0) {
-            const bounce = Math.abs(f.angularVel) > 1 ? 0.65 : PHYSICS.flipperRestitution;
+            const bounce = Math.abs(f.angularVel) > 1 ? 0.66 : PHYSICS.flipperRestitution;
             ball.vx -= (1 + bounce) * relVn * nx;
             ball.vy -= (1 + bounce) * relVn * ny;
             if (Math.abs(f.angularVel) > 2) {
-              ball.vx += surfVx * 0.25;
-              ball.vy += surfVy * 0.25;
+              ball.vx += surfVx * 0.28;
+              ball.vy += surfVy * 0.28;
               events.push({ type: 'flipper_hit', x: cp.x, y: cp.y });
             }
           }
         }
       }
 
-      // Sensor: Top A-R-C Rollover lanes.
+      // Top A-R-C Rollovers.
       for (let i = 0; i < table.rollovers.length; i += 1) {
         const r = table.rollovers[i];
         if (ball.rolloverCooldown[i] <= 0 && Math.hypot(ball.x - r.x, ball.y - r.y) < r.r + ball.r * 0.5) {
@@ -436,18 +501,18 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Sensor: Spinner gate.
+      // Right Orbit Spinner.
       const sp = table.spinner;
       const inSpinner = ball.x >= sp.ax && ball.x <= sp.bx && Math.abs(ball.y - sp.ay) < 12;
       if (inSpinner && !ball.spinnerInside) {
         ball.spinnerInside = true;
         const speedMag = Math.hypot(ball.vx, ball.vy);
-        table.spinner.spinVel = Math.max(18, Math.min(82, speedMag * 0.085)) * (ball.vy < 0 ? -1 : 1);
+        table.spinner.spinVel = Math.max(20, Math.min(86, speedMag * 0.088)) * (ball.vy < 0 ? -1 : 1);
       } else if (!inSpinner) {
         ball.spinnerInside = false;
       }
 
-      // Sensor: Crucible Magnetic Saucer capture.
+      // Solar Core Saucer capture (when shields are breached or ball enters from above).
       if (table.saucer.heldBallId === null && table.saucer.cooldown <= 0 && !state.tilted) {
         const dSaucer = Math.hypot(ball.x - table.saucer.x, ball.y - table.saucer.y);
         if (dSaucer < table.saucer.r) {
@@ -463,8 +528,8 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Sensor: Elevated Ramp entry (must move upward fast enough into entry funnel).
-      if (!state.tilted && ball.vy < -170 && Math.hypot(ball.vx, ball.vy) >= PHYSICS.rampEntryMinSpeed) {
+      // Elevated Ramp entrances.
+      if (!state.tilted && ball.vy < -160 && Math.hypot(ball.vx, ball.vy) >= PHYSICS.rampEntryMinSpeed) {
         for (const ramp of table.ramps) {
           const dRamp = Math.hypot(ball.x - ramp.entry.x, ball.y - ramp.entry.y);
           if (dRamp < ramp.entry.r) {
@@ -472,7 +537,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
             ball.rampId = ramp.id;
             ball.rampDist = 0;
             ball.rampTotal = polylineLength(ramp.path);
-            ball.rampSpeed = Math.max(460, Math.hypot(ball.vx, ball.vy) * 0.92);
+            ball.rampSpeed = Math.max(480, Math.hypot(ball.vx, ball.vy) * 0.94);
             ramp.flash = 1;
             events.push({ type: 'ramp_enter', ramp, x: ramp.entry.x, y: ramp.entry.y });
             break;
@@ -480,12 +545,12 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Sensor: Left Outlane Kickback save.
+      // Left Outlane Kickback defense.
       if (state.kickbackLit && !state.tilted && ball.vy > 0) {
         const dKb = Math.hypot(ball.x - table.kickback.x, ball.y - table.kickback.y);
         if (dKb < table.kickback.r + ball.r * 0.4) {
-          ball.vy = -820;
-          ball.vx = 95;
+          ball.vy = -840;
+          ball.vx = 105;
           state.kickbackLit = false;
           table.kickback.flash = 1;
           events.push({ type: 'kickback', x: table.kickback.x, y: table.kickback.y });
@@ -493,12 +558,12 @@ export function stepPhysics(table, state, input, dt, events, rng) {
       }
     }
 
-    // Ball-to-ball elastic collisions (for Multiball).
+    // Ball-to-ball elastic collisions.
     for (let i = 0; i < state.balls.length; i += 1) {
       for (let j = i + 1; j < state.balls.length; j += 1) {
         const a = state.balls[i];
         const b = state.balls[j];
-        if (a.layer !== b.layer || a.saucerHold || b.saucerHold) continue;
+        if (a.layer !== b.layer || a.saucerHold || b.saucerHold || a.magnaHold || b.magnaHold) continue;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const minDist = a.r + b.r;
@@ -524,12 +589,10 @@ export function stepPhysics(table, state, input, dt, events, rng) {
     }
   }
 
-  // Record smooth velocity trails and detect drained balls.
   const remaining = [];
   for (const ball of state.balls) {
     ball.trail.unshift({ x: ball.x, y: ball.y, layer: ball.layer });
     if (ball.trail.length > 9) ball.trail.pop();
-
     if (ball.y > TABLE.drainY && !ball.inShooterLane) {
       events.push({ type: 'drain', ball });
     } else {

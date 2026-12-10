@@ -1,4 +1,4 @@
-// Pinball rules engine: Skill Shot, A-R-C Lane Change, Drop Targets, Crucible Lock, Multiball, Combo, Tilt.
+// Rules state machine: destructible Citadel armor, Magna-Flux catch, A-R-C multiplier, Multiball, Combo, Tilt.
 import { MODE_OVER, MODE_PAUSED, MODE_PLAYING, MODE_TITLE, MULTIPLIER_STEPS, PALETTE, PHYSICS, SCORES } from './config.js';
 import { createBall, stepPhysics } from './physics.js';
 
@@ -6,8 +6,9 @@ export function createGameState(rng) {
   return {
     mode: MODE_TITLE,
     score: 0,
-    highScore: 50000,
+    highScore: 250000,
     baseScore: 0,
+    citadelScore: 0,
     rampScore: 0,
     jackpots: 0,
     ballNumber: 1,
@@ -17,6 +18,7 @@ export function createGameState(rng) {
     balls: [createBall(1)],
     nextBallId: 2,
     plungerPower: 0,
+    magnaCharge: 1,
     skillShotActive: true,
     skillShotIndex: 1,
     ballSaveTimer: PHYSICS.ballSaveSeconds,
@@ -32,10 +34,10 @@ export function createGameState(rng) {
     bumperLevel: 1,
     tiltCharge: 0,
     tilted: false,
-    dmdPrimary: 'READY TO LAUNCH',
-    dmdSecondary: 'AIM A·R·C FOR SKILL SHOT',
+    dmdPrimary: 'SOLAR CITADEL ARMED',
+    dmdSecondary: 'BREACH SHIELDS · LOCK MULTIBALL',
     dmdTimer: 0,
-    missionText: 'HIT F·O·R TO LIGHT CRUCIBLE LOCK',
+    missionText: 'SHATTER 3 CITADEL SHIELDS TO BREACH',
     shakeTimer: 0,
     shakeStrength: 0,
     particles: [],
@@ -48,25 +50,25 @@ export function createGameState(rng) {
 
 function addPopup(state, x, y, text, color = PALETTE.brassBright) {
   state.popups.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
-  if (state.popups.length > 18) state.popups.shift();
+  if (state.popups.length > 16) state.popups.shift();
 }
 
 function spawnParticles(state, x, y, color, count = 12) {
   for (let i = 0; i < count; i += 1) {
     const angle = state.rng.range(0, Math.PI * 2);
-    const speed = state.rng.range(60, 260);
+    const speed = state.rng.range(70, 280);
     state.particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       color,
-      size: state.rng.range(2, 4.5),
-      life: state.rng.range(0.28, 0.62),
-      maxLife: 0.62,
+      size: state.rng.range(2.2, 4.8),
+      life: state.rng.range(0.28, 0.64),
+      maxLife: 0.64,
     });
   }
-  if (state.particles.length > 180) state.particles.splice(0, state.particles.length - 180);
+  if (state.particles.length > 200) state.particles.splice(0, state.particles.length - 200);
 }
 
 function awardPoints(state, rawPoints, category = 'base') {
@@ -74,6 +76,7 @@ function awardPoints(state, rawPoints, category = 'base') {
   const pts = rawPoints * mult;
   state.score += pts;
   if (category === 'ramp') state.rampScore += pts;
+  else if (category === 'citadel') state.citadelScore += pts;
   else state.baseScore += pts;
   if (state.score > state.highScore) state.highScore = state.score;
   return pts;
@@ -89,6 +92,7 @@ export function resetTableForNewGame(table, state) {
   state.mode = MODE_PLAYING;
   state.score = 0;
   state.baseScore = 0;
+  state.citadelScore = 0;
   state.rampScore = 0;
   state.jackpots = 0;
   state.ballNumber = 1;
@@ -97,6 +101,7 @@ export function resetTableForNewGame(table, state) {
   state.balls = [createBall(1)];
   state.nextBallId = 2;
   state.plungerPower = 0;
+  state.magnaCharge = 1;
   state.skillShotActive = true;
   state.skillShotIndex = Math.floor(state.rng.next() * 3);
   state.ballSaveTimer = PHYSICS.ballSaveSeconds;
@@ -117,11 +122,15 @@ export function resetTableForNewGame(table, state) {
   state.shockwaves = [];
   table.saucer.heldBallId = null;
   table.saucer.cooldown = 0;
+  table.magnaFlux.heldBallId = null;
+  table.magnaFlux.active = false;
+  table.citadel.breached = false;
+  for (const sh of table.citadelShields) sh.intact = true;
   for (const r of table.rollovers) r.lit = false;
   for (const d of table.dropTargets) d.down = false;
   for (const st of table.standupTargets) st.lit = false;
   setDmd(state, 'BALL 1 · LAUNCH READY', 'AIM FLASHING A·R·C SKILL SHOT', 3.0);
-  state.missionText = 'HIT F·O·R TO LIGHT CRUCIBLE LOCK';
+  state.missionText = 'SHATTER 3 CITADEL SHIELDS TO BREACH';
 }
 
 export function shiftRolloverLanes(table, direction) {
@@ -140,7 +149,6 @@ export function shiftRolloverLanes(table, direction) {
 export function stepGameRules(table, state, input, dt, audio) {
   if (state.mode === MODE_PAUSED || state.mode === MODE_OVER) return;
 
-  // Update cosmetic timers even in title mode for subtle ambient life.
   if (state.mode === MODE_TITLE) {
     table.saucer.pulse += dt * 4;
     return;
@@ -169,40 +177,75 @@ export function stepGameRules(table, state, input, dt, audio) {
       case 'launch':
         audio.play('launch');
         spawnParticles(state, ev.x, ev.y, PALETTE.cyan, 10);
-        setDmd(state, 'BALL IN PLAY', 'SHOOT RAMPS OR F·O·R DROP BANK', 2.4);
+        setDmd(state, 'BALL IN PLAY', 'BREACH CITADEL OR SHOOT RAMPS', 2.4);
         break;
 
       case 'flipper_hit':
         audio.play('flipper');
         break;
 
+      case 'magna_catch':
+        audio.play('magna');
+        spawnParticles(state, ev.x, ev.y, PALETTE.cyan, 14);
+        state.shockwaves.push({ x: ev.x, y: ev.y, r: 16, maxR: 58, life: 0.32, color: PALETTE.cyan });
+        {
+          const pts = awardPoints(state, SCORES.magnaCatch);
+          addPopup(state, ev.x, ev.y - 26, `MAGNA CATCH +${pts.toLocaleString('en-US')}`, PALETTE.cyan);
+          setDmd(state, 'MAGNA-FLUX LOCK!', 'RELEASE TO FIRE CROSS-SHOT', 2.0);
+        }
+        break;
+
+      case 'magna_release':
+        audio.play('ramp');
+        spawnParticles(state, ev.x, ev.y, PALETTE.brassBright, 12);
+        break;
+
+      case 'citadel_shield': {
+        audio.play('shield');
+        const pts = awardPoints(state, SCORES.citadelShield, 'citadel');
+        spawnParticles(state, ev.x, ev.y, PALETTE.cyan, 16);
+        state.shockwaves.push({ x: ev.x, y: ev.y, r: 10, maxR: 48, life: 0.28, color: PALETTE.cyan });
+        addPopup(state, ev.x, ev.y + 22, `${ev.shield.label} SHATTERED +${pts.toLocaleString('en-US')}`, PALETTE.cyan);
+        if (table.citadelShields.every((s) => !s.intact)) {
+          table.citadel.breached = true;
+          state.lockLit = true;
+          const breachPts = awardPoints(state, SCORES.citadelBreach, 'citadel');
+          state.shockwaves.push({ x: table.citadel.x, y: table.citadel.y, r: 22, maxR: 92, life: 0.35, color: PALETTE.amber });
+          state.missionText = 'CITADEL BREACHED! SHOOT SOLAR CORE TO LOCK';
+          setDmd(state, 'CITADEL BREACHED!!', `CORE EXPOSED · +${breachPts.toLocaleString('en-US')}`, 3.2);
+          addPopup(state, table.citadel.x, table.citadel.y - 38, `BREACH +${breachPts.toLocaleString('en-US')}`, PALETTE.amber);
+          audio.play('breach');
+        }
+        break;
+      }
+
       case 'nudge':
         audio.play('nudge');
         if (ev.charge >= PHYSICS.tiltTripThreshold) {
           state.tilted = true;
           setDmd(state, 'TILT !!', 'FLIPPERS LOCKED · BONUS LOST', 4.0);
-          addPopup(state, 260, 420, 'TILT!', '#ff3b5c');
+          addPopup(state, 342, 420, 'TILT!', '#ff3b5c');
           audio.play('tilt');
         } else if (ev.charge >= PHYSICS.tiltWarnThreshold) {
           setDmd(state, 'DANGER · WARNING', 'STEADY THE CABINET', 1.8);
-          addPopup(state, 260, 460, 'DANGER!', PALETTE.amber);
+          addPopup(state, 342, 460, 'DANGER!', PALETTE.amber);
         }
         break;
 
       case 'bumper': {
         audio.play('bumper');
         const pts = awardPoints(state, state.bumperLevel > 1 ? SCORES.bumperUpgraded : SCORES.bumperBase);
-        spawnParticles(state, ev.x, ev.y, PALETTE.amber, 12);
-        state.shockwaves.push({ x: ev.bumper.x, y: ev.bumper.y, r: ev.bumper.r, maxR: 56, life: 0.3, color: PALETTE.amber });
-        addPopup(state, ev.x, ev.y - 12, `+${pts.toLocaleString('en-US')}`, PALETTE.amber);
+        spawnParticles(state, ev.x, ev.y, PALETTE.amber, 13);
+        state.shockwaves.push({ x: ev.bumper.x, y: ev.bumper.y, r: ev.bumper.r, maxR: 58, life: 0.3, color: PALETTE.amber });
+        addPopup(state, ev.x, ev.y - 16, `+${pts.toLocaleString('en-US')}`, PALETTE.amber);
         break;
       }
 
       case 'slingshot': {
         audio.play('slingshot');
         const pts = awardPoints(state, SCORES.slingshot);
-        spawnParticles(state, ev.x, ev.y, PALETTE.magenta, 8);
-        addPopup(state, ev.x, ev.y - 8, `+${pts.toLocaleString('en-US')}`, PALETTE.magenta);
+        spawnParticles(state, ev.x, ev.y, PALETTE.magenta, 9);
+        addPopup(state, ev.x, ev.y - 10, `+${pts.toLocaleString('en-US')}`, PALETTE.magenta);
         break;
       }
 
@@ -218,7 +261,7 @@ export function stepGameRules(table, state, input, dt, audio) {
         } else {
           state.skillShotActive = false;
           const pts = awardPoints(state, SCORES.rollover);
-          addPopup(state, ev.x, ev.y + 32, `+${pts.toLocaleString('en-US')}`, PALETTE.cyan);
+          addPopup(state, ev.x, ev.y + 34, `+${pts.toLocaleString('en-US')}`, PALETTE.cyan);
         }
         ev.rollover.lit = true;
         if (table.rollovers.every((r) => r.lit)) {
@@ -228,7 +271,7 @@ export function stepGameRules(table, state, input, dt, audio) {
           if (mult > state.maxMultReached) state.maxMultReached = mult;
           const bonusPts = awardPoints(state, SCORES.arcComplete);
           setDmd(state, `BONUS MULTIPLIER ${mult}X`, `A·R·C COMPLETE +${bonusPts.toLocaleString('en-US')}`, 2.8);
-          addPopup(state, 244, 154, `${mult}X MULTIPLIER!`, PALETTE.brassBright);
+          addPopup(state, 325, 168, `${mult}X MULTIPLIER!`, PALETTE.brassBright);
           audio.play('powerup');
         }
         break;
@@ -238,15 +281,15 @@ export function stepGameRules(table, state, input, dt, audio) {
         audio.play('drop');
         const pts = awardPoints(state, SCORES.dropTarget);
         spawnParticles(state, ev.x, ev.y, PALETTE.magenta, 12);
-        addPopup(state, ev.x + 14, ev.y, `${ev.target.letter} +${pts.toLocaleString('en-US')}`, PALETTE.magenta);
+        addPopup(state, ev.x + 24, ev.y, `${ev.target.letter} +${pts.toLocaleString('en-US')}`, PALETTE.magenta);
         if (table.dropTargets.every((d) => d.down)) {
           for (const d of table.dropTargets) d.down = false;
           state.lockLit = true;
           state.bumperLevel = Math.min(3, state.bumperLevel + 1);
           const bankPts = awardPoints(state, SCORES.dropBankComplete);
-          state.missionText = 'CRUCIBLE LOCK LIT! SHOOT CENTER SAUCER';
-          setDmd(state, 'LOCK IS LIT!', `SHOOT CRUCIBLE · +${bankPts.toLocaleString('en-US')}`, 3.0);
-          addPopup(state, 118, 360, 'LOCK LIT!', PALETTE.brassBright);
+          state.missionText = 'SOLAR LOCK LIT! SHOOT CITADEL CORE';
+          setDmd(state, 'LOCK IS LIT!', `SHOOT CITADEL · +${bankPts.toLocaleString('en-US')}`, 3.0);
+          addPopup(state, 126, 360, 'LOCK LIT!', PALETTE.brassBright);
           audio.play('powerup');
         }
         break;
@@ -256,13 +299,13 @@ export function stepGameRules(table, state, input, dt, audio) {
         audio.play('standup');
         const pts = awardPoints(state, SCORES.standupTarget);
         spawnParticles(state, ev.x, ev.y, PALETTE.emerald, 10);
-        addPopup(state, ev.x - 16, ev.y, `${ev.target.letter} +${pts.toLocaleString('en-US')}`, PALETTE.emerald);
+        addPopup(state, ev.x - 26, ev.y, `${ev.target.letter} +${pts.toLocaleString('en-US')}`, PALETTE.emerald);
         if (table.standupTargets.every((st) => st.lit)) {
           for (const st of table.standupTargets) st.lit = false;
           state.kickbackLit = true;
           const compPts = awardPoints(state, SCORES.standupComplete);
           setDmd(state, 'KICKBACK RE-ARMED', `G·E COMPLETE +${compPts.toLocaleString('en-US')}`, 2.5);
-          addPopup(state, 420, 340, 'KICKBACK ON!', PALETTE.emerald);
+          addPopup(state, 560, 340, 'KICKBACK ON!', PALETTE.emerald);
           audio.play('powerup');
         }
         break;
@@ -273,7 +316,7 @@ export function stepGameRules(table, state, input, dt, audio) {
         const pts = awardPoints(state, SCORES.spinnerPerRev * ev.revs);
         audio.play('spinner');
         if (state.spinnerRevs % 5 === 0) {
-          addPopup(state, ev.x + 6, ev.y + 34, `SPIN +${pts.toLocaleString('en-US')}`, PALETTE.cyan);
+          addPopup(state, ev.x, ev.y + 38, `SPIN +${pts.toLocaleString('en-US')}`, PALETTE.cyan);
         }
         break;
       }
@@ -283,20 +326,20 @@ export function stepGameRules(table, state, input, dt, audio) {
         state.rampCombo += 1;
         state.rampComboTimer = 7.5;
         audio.play('ramp');
-        spawnParticles(state, ev.x, ev.y, ev.ramp.color, 16);
+        spawnParticles(state, ev.x, ev.y, ev.ramp.color, 18);
         if (state.multiballActive && state.jackpotLit) {
           state.jackpots += 1;
           const jPts = awardPoints(state, SCORES.jackpot, 'ramp');
           state.superJackpotLit = true;
-          setDmd(state, 'JACKPOT!!', `+${jPts.toLocaleString('en-US')} · CRUCIBLE SUPER LIT!`, 3.2);
-          addPopup(state, ev.x, ev.y - 10, `JACKPOT +${jPts.toLocaleString('en-US')}`, PALETTE.brassBright);
-          state.missionText = 'SHOOT CRUCIBLE FOR SUPER JACKPOT!';
+          setDmd(state, 'JACKPOT!!', `+${jPts.toLocaleString('en-US')} · CITADEL SUPER LIT!`, 3.2);
+          addPopup(state, ev.x, ev.y - 16, `JACKPOT +${jPts.toLocaleString('en-US')}`, PALETTE.brassBright);
+          state.missionText = 'SHOOT CITADEL CORE FOR SUPER JACKPOT!';
           audio.play('jackpot');
         } else {
           const pts = awardPoints(state, SCORES.rampBase * state.rampCombo, 'ramp');
           const comboText = state.rampCombo > 1 ? `${state.rampCombo}X RAMP COMBO!` : ev.ramp.name;
           setDmd(state, comboText, `+${pts.toLocaleString('en-US')} POINTS`, 2.5);
-          addPopup(state, ev.x, ev.y - 10, `${comboText} +${pts.toLocaleString('en-US')}`, ev.ramp.color);
+          addPopup(state, ev.x, ev.y - 14, `${comboText} +${pts.toLocaleString('en-US')}`, ev.ramp.color);
         }
         break;
       }
@@ -304,16 +347,16 @@ export function stepGameRules(table, state, input, dt, audio) {
       case 'saucer_hit': {
         state.skillShotActive = false;
         audio.play('saucer');
-        spawnParticles(state, ev.x, ev.y, PALETTE.brassBright, 16);
-        state.shockwaves.push({ x: ev.x, y: ev.y, r: 14, maxR: 62, life: 0.35, color: PALETTE.brassBright });
+        spawnParticles(state, ev.x, ev.y, PALETTE.brassBright, 18);
+        state.shockwaves.push({ x: ev.x, y: ev.y, r: 16, maxR: 70, life: 0.35, color: PALETTE.brassBright });
         if (state.multiballActive && state.superJackpotLit) {
           state.jackpots += 1;
           state.superJackpotLit = false;
-          const sjPts = awardPoints(state, SCORES.superJackpot, 'ramp');
-          setDmd(state, 'SUPER JACKPOT!!', `+${sjPts.toLocaleString('en-US')} CRUCIBLE OVERDRIVE`, 3.6);
-          addPopup(state, ev.x, ev.y - 14, `SUPER JACKPOT +${sjPts.toLocaleString('en-US')}`, PALETTE.brassBright);
+          const sjPts = awardPoints(state, SCORES.superJackpot, 'citadel');
+          setDmd(state, 'SUPER JACKPOT!!', `+${sjPts.toLocaleString('en-US')} SOLAR COLLAPSE`, 3.6);
+          addPopup(state, ev.x, ev.y - 26, `SUPER JACKPOT +${sjPts.toLocaleString('en-US')}`, PALETTE.brassBright);
           audio.play('jackpot');
-        } else if (state.lockLit && !state.multiballActive) {
+        } else if ((state.lockLit || table.citadel.breached) && !state.multiballActive) {
           state.locksCollected += 1;
           state.lockLit = false;
           if (state.locksCollected >= 3) {
@@ -321,31 +364,32 @@ export function stepGameRules(table, state, input, dt, audio) {
             state.multiballActive = true;
             state.jackpotLit = true;
             state.ballSaveTimer = Math.max(state.ballSaveTimer, 10);
-            const mbPts = awardPoints(state, SCORES.multiballStart);
-            // Release two bonus balls right into active play!
-            const b2 = createBall(state.nextBallId++, 220, 170);
+            const mbPts = awardPoints(state, SCORES.multiballStart, 'citadel');
+            const b2 = createBall(state.nextBallId++, 256, 174);
             b2.inShooterLane = false;
-            b2.vx = -180;
-            b2.vy = 120;
-            const b3 = createBall(state.nextBallId++, 310, 170);
+            b2.vx = -210;
+            b2.vy = 130;
+            const b3 = createBall(state.nextBallId++, 416, 174);
             b3.inShooterLane = false;
-            b3.vx = 195;
+            b3.vx = 225;
             b3.vy = 140;
             state.balls.push(b2, b3);
-            setDmd(state, 'SUPERNOVA MULTIBALL!', `3 BALLS LIVE · JACKPOT LIT +${mbPts.toLocaleString('en-US')}`, 4.0);
+            setDmd(state, 'SOLAR COLLAPSE MULTIBALL!', `3 BALLS LIVE · JACKPOT LIT +${mbPts.toLocaleString('en-US')}`, 4.0);
             state.missionText = 'MULTIBALL: SHOOT RAMPS FOR JACKPOT!';
-            addPopup(state, 260, 220, 'SUPERNOVA 3-BALL!', PALETTE.brassBright);
+            addPopup(state, 320, 210, 'SOLAR COLLAPSE 3-BALL!', PALETTE.brassBright);
             audio.play('multiball');
           } else {
-            const lPts = awardPoints(state, SCORES.lockAward);
-            setDmd(state, `BALL ${state.locksCollected} LOCKED!`, `HIT F·O·R FOR NEXT LOCK · +${lPts.toLocaleString('en-US')}`, 3.0);
-            state.missionText = `LOCK ${state.locksCollected}/3 · HIT F·O·R FOR NEXT`;
-            addPopup(state, ev.x, ev.y - 14, `LOCK ${state.locksCollected}/3!`, PALETTE.brassBright);
+            const lPts = awardPoints(state, SCORES.lockAward, 'citadel');
+            for (const sh of table.citadelShields) sh.intact = true;
+            table.citadel.breached = false;
+            setDmd(state, `SOLAR LOCK ${state.locksCollected}/3!`, `BREACH AGAIN OR HIT F·O·R · +${lPts.toLocaleString('en-US')}`, 3.0);
+            state.missionText = `LOCK ${state.locksCollected}/3 · SHATTER SHIELDS FOR NEXT`;
+            addPopup(state, ev.x, ev.y - 24, `LOCK ${state.locksCollected}/3!`, PALETTE.brassBright);
             audio.play('powerup');
           }
         } else {
-          const pts = awardPoints(state, SCORES.saucerBase);
-          addPopup(state, ev.x, ev.y - 12, `CRUCIBLE +${pts.toLocaleString('en-US')}`, PALETTE.amber);
+          const pts = awardPoints(state, SCORES.saucerBase, 'citadel');
+          addPopup(state, ev.x, ev.y - 20, `CITADEL +${pts.toLocaleString('en-US')}`, PALETTE.amber);
         }
         break;
       }
@@ -354,40 +398,39 @@ export function stepGameRules(table, state, input, dt, audio) {
         audio.play('powerup');
         const pts = awardPoints(state, SCORES.kickbackSave);
         spawnParticles(state, ev.x, ev.y, PALETTE.emerald, 14);
-        addPopup(state, ev.x + 36, ev.y - 20, `KICKBACK SAVE! +${pts.toLocaleString('en-US')}`, PALETTE.emerald);
+        addPopup(state, ev.x + 48, ev.y - 24, `KICKBACK SAVE! +${pts.toLocaleString('en-US')}`, PALETTE.emerald);
         setDmd(state, 'KICKBACK SAVE!', 'HIT G·E TARGETS TO RE-ARM', 2.4);
         break;
       }
 
       case 'drain': {
         if (state.balls.length > 0) {
-          // One ball drained during multiball.
           if (state.balls.length === 1 && state.multiballActive) {
             state.multiballActive = false;
             state.jackpotLit = false;
             state.superJackpotLit = false;
-            state.missionText = 'HIT F·O·R TO LIGHT CRUCIBLE LOCK';
+            state.missionText = 'SHATTER 3 CITADEL SHIELDS TO BREACH';
             setDmd(state, 'MULTIBALL ENDED', 'SINGLE BALL PLAY CONTINUES', 2.4);
           }
           break;
         }
         if (state.ballSaveTimer > 0 && !state.tilted) {
           state.ballSaveTimer = 0;
-          const saved = createBall(state.nextBallId++, 527, 782);
-          saved.vy = -1040;
+          const saved = createBall(state.nextBallId++, 686, 782);
+          saved.vy = -1090;
           saved.vx = state.rng.range(-10, 10);
           state.balls.push(saved);
           setDmd(state, 'BALL SAVED!', 'AUTO-LAUNCHING BACK INTO ORBIT', 2.8);
-          addPopup(state, 260, 720, 'BALL SAVED!', PALETTE.cyan);
+          addPopup(state, 342, 720, 'BALL SAVED!', PALETTE.cyan);
           audio.play('powerup');
           break;
         }
-        // End of current ball.
         audio.play('drain');
         if (state.ballNumber < state.maxBalls) {
           state.ballNumber += 1;
           state.tilted = false;
           state.tiltCharge = 0;
+          state.magnaCharge = 1;
           state.multiballActive = false;
           state.jackpotLit = false;
           state.superJackpotLit = false;
@@ -412,7 +455,6 @@ export function stepGameRules(table, state, input, dt, audio) {
     }
   }
 
-  // Update visual particles, shockwaves, and score popups.
   for (let i = state.particles.length - 1; i >= 0; i -= 1) {
     const p = state.particles[i];
     p.x += p.vx * dt;

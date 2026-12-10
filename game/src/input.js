@@ -1,10 +1,12 @@
-// Keyboard and pointer input bindings for flippers, plunger launch, nudge, pause, and sound.
+// Keyboard and pointer input bindings including Magna-Flux electromagnet activation (E / Shift / button).
 export function createInputController(doc, canvas, callbacks) {
   const keys = {
     left: false,
     right: false,
     plungerKey: false,
     plungerButton: false,
+    magnaKey: false,
+    magnaButton: false,
     pointerLeft: false,
     pointerRight: false,
   };
@@ -16,13 +18,16 @@ export function createInputController(doc, canvas, callbacks) {
   function onKeyDown(e) {
     callbacks.onAnyInteraction();
     const code = e.code;
-    if (code === 'ArrowLeft' || code === 'KeyZ' || code === 'KeyA' || code === 'ShiftLeft') {
+    if (code === 'ArrowLeft' || code === 'KeyZ' || code === 'KeyA') {
       if (!keys.left) pendingLeftShift = true;
       keys.left = true;
       e.preventDefault();
-    } else if (code === 'ArrowRight' || code === 'KeyM' || code === 'KeyD' || code === 'Slash' || code === 'ShiftRight') {
+    } else if (code === 'ArrowRight' || code === 'KeyM' || code === 'KeyD' || code === 'Slash') {
       if (!keys.right) pendingRightShift = true;
       keys.right = true;
+      e.preventDefault();
+    } else if (code === 'KeyE' || code === 'ShiftLeft' || code === 'ShiftRight') {
+      keys.magnaKey = true;
       e.preventDefault();
     } else if (code === 'Space' || code === 'ArrowDown' || code === 'Enter') {
       keys.plungerKey = true;
@@ -44,10 +49,12 @@ export function createInputController(doc, canvas, callbacks) {
 
   function onKeyUp(e) {
     const code = e.code;
-    if (code === 'ArrowLeft' || code === 'KeyZ' || code === 'KeyA' || code === 'ShiftLeft') {
+    if (code === 'ArrowLeft' || code === 'KeyZ' || code === 'KeyA') {
       keys.left = false;
-    } else if (code === 'ArrowRight' || code === 'KeyM' || code === 'KeyD' || code === 'Slash' || code === 'ShiftRight') {
+    } else if (code === 'ArrowRight' || code === 'KeyM' || code === 'KeyD' || code === 'Slash') {
       keys.right = false;
+    } else if (code === 'KeyE' || code === 'ShiftLeft' || code === 'ShiftRight') {
+      keys.magnaKey = false;
     } else if (code === 'Space' || code === 'ArrowDown' || code === 'Enter') {
       keys.plungerKey = false;
     }
@@ -79,11 +86,16 @@ export function createInputController(doc, canvas, callbacks) {
       if (held) callbacks.onAnyInteraction();
       keys.plungerButton = held;
     },
+    setMagnaButton(held) {
+      if (held) callbacks.onAnyInteraction();
+      keys.magnaButton = held;
+    },
     consumeFrameInput() {
       const frame = {
         leftFlipper: keys.left || keys.pointerLeft,
         rightFlipper: keys.right || keys.pointerRight,
         plungerHeld: keys.plungerKey || keys.plungerButton,
+        magnaHeld: keys.magnaKey || keys.magnaButton,
         leftLaneShift: pendingLeftShift,
         rightLaneShift: pendingRightShift,
         nudgePressed: pendingNudge,
