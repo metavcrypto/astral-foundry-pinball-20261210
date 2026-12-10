@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Astral Foundry — Celestial Pinball</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="cabinet" class="cabinet">
+    <aside id="left-panel" class="side-panel left-panel">
+      <header class="marquee">
+        <div class="marquee-crest">✦ MK-IV CELESTIAL FOUNDRY ✦</div>
+        <h1 class="marquee-title">ASTRAL FOUNDRY</h1>
+        <p class="marquee-sub">ART DECO SOLID-STATE PINBALL</p>
+      </header>
+
+      <section class="panel-card dmd-frame" aria-label="Dot Matrix Display">
+        <div class="panel-label">DOT MATRIX TELEMETRY</div>
+        <div id="dmd-screen" class="dmd-screen">
+          <div id="dmd-primary" class="dmd-primary">READY TO LAUNCH</div>
+          <div id="dmd-secondary" class="dmd-secondary">AIM A·R·C FOR SKILL SHOT</div>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-label="Table Multipliers and Lanes">
+        <div class="panel-label">ORBIT LANES &amp; BONUS MULTIPLIER</div>
+        <div class="lamp-row arc-row">
+          <span id="lamp-lane-0" class="lamp-pill">A</span>
+          <span id="lamp-lane-1" class="lamp-pill">R</span>
+          <span id="lamp-lane-2" class="lamp-pill">C</span>
+        </div>
+        <div class="mult-ladder">
+          <span id="mult-1" class="mult-chip active">1X</span>
+          <span id="mult-2" class="mult-chip">2X</span>
+          <span id="mult-4" class="mult-chip">4X</span>
+          <span id="mult-6" class="mult-chip">6X</span>
+          <span id="mult-8" class="mult-chip">8X</span>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-label="Crucible Multiball Locks">
+        <div class="panel-label">CRUCIBLE LOCKS &amp; TARGET BANKS</div>
+        <div class="sub-row">
+          <span class="sub-title">DROP F·O·R</span>
+          <div class="lamp-row">
+            <span id="lamp-drop-0" class="lamp-dot">F</span>
+            <span id="lamp-drop-1" class="lamp-dot">O</span>
+            <span id="lamp-drop-2" class="lamp-dot">R</span>
+          </div>
+        </div>
+        <div class="sub-row">
+          <span class="sub-title">STAND G·E</span>
+          <div class="lamp-row">
+            <span id="lamp-stand-0" class="lamp-dot">G</span>
+            <span id="lamp-stand-1" class="lamp-dot">E</span>
+          </div>
+        </div>
+        <div class="lock-row">
+          <span class="sub-title">SUPERNOVA LOCK</span>
+          <div class="lock-orbs">
+            <span id="lock-orb-0" class="lock-orb">1</span>
+            <span id="lock-orb-1" class="lock-orb">2</span>
+            <span id="lock-orb-2" class="lock-orb">3</span>
+          </div>
+        </div>
+        <div id="mission-banner" class="mission-banner">HIT F·O·R TO LIGHT CRUCIBLE LOCK</div>
+      </section>
+
+      <section class="panel-card metrics-card" aria-label="Live Shot Telemetry">
+        <div class="panel-label">SHOT METRICS</div>
+        <div class="metric-grid">
+          <div class="metric-cell">
+            <span class="metric-name">RAMP COMBO</span>
+            <span id="stat-combo" class="metric-val">0X</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-name">SPINNER REVS</span>
+            <span id="stat-spinner" class="metric-val">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-name">JACKPOTS</span>
+            <span id="stat-jackpots" class="metric-val">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-name">ACTIVE BALLS</span>
+            <span id="stat-balls-live" class="metric-val">1</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main id="playfield-stage" class="playfield-stage">
+      <div class="bezel-frame">
+        <canvas id="pinball-canvas" width="560" height="840"></canvas>
+
+        <div id="title-overlay" class="overlay-card title-overlay hidden">
+          <div class="overlay-badge">CELESTIAL FOUNDRY · TABLE 01</div>
+          <h2 class="overlay-heading">ASTRAL FOUNDRY</h2>
+          <p class="overlay-desc">Twin Elevated Ramps · Upper-Right Flipper · Crucible 3-Ball Multiball</p>
+          <div class="overlay-actions">
+            <button id="btn-play-start" class="brass-btn primary" type="button">INSERT COIN &amp; PLAY</button>
+          </div>
+          <div class="overlay-hint">SPACE TO LAUNCH · Z / M OR ARROWS FOR FLIPPERS</div>
+        </div>
+
+        <div id="pause-overlay" class="overlay-card pause-overlay hidden">
+          <div class="overlay-badge">TABLE HALTED</div>
+          <h2 class="overlay-heading">PAUSED</h2>
+          <div class="overlay-actions">
+            <button id="btn-resume" class="brass-btn primary" type="button">RESUME (P)</button>
+            <button id="btn-restart-pause" class="brass-btn" type="button">RESTART (R)</button>
+          </div>
+        </div>
+
+        <div id="summary-overlay" class="overlay-card summary-overlay hidden">
+          <div class="overlay-badge">GAME COMPLETE · AUDIT LEDGER</div>
+          <h2 class="overlay-heading">FINAL SCORE</h2>
+          <div id="summary-final-score" class="summary-score">0</div>
+          <div class="summary-breakdown">
+            <div class="sum-row"><span>BASE TABLE SCORE</span><span id="sum-base">0</span></div>
+            <div class="sum-row"><span>RAMP &amp; COMBO BONUS</span><span id="sum-ramps">0</span></div>
+            <div class="sum-row"><span>JACKPOTS CLAIMED</span><span id="sum-jackpots">0</span></div>
+            <div class="sum-row"><span>MAX MULTIPLIER</span><span id="sum-mult">1X</span></div>
+            <div class="sum-row highlight"><span>HIGH SCORE</span><span id="sum-high">0</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="btn-play-again" class="brass-btn primary" type="button">PLAY AGAIN (R)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="right-panel" class="side-panel right-panel">
+      <section class="panel-card score-card" aria-label="Scoreboard">
+        <div class="panel-label">SCORE</div>
+        <div id="score-value" class="score-value">000,000</div>
+        <div class="highscore-row">
+          <span>HIGH SCORE</span>
+          <span id="high-score-value">050,000</span>
+        </div>
+      </section>
+
+      <section class="panel-card ball-card" aria-label="Ball and Save Status">
+        <div class="panel-label">BALL &amp; DEFENSE</div>
+        <div class="ball-status-row">
+          <div class="ball-counter">
+            <span class="sub-title">BALL</span>
+            <span id="ball-number" class="ball-num">1 / 3</span>
+          </div>
+          <div class="ball-pips">
+            <span id="ball-pip-1" class="ball-pip active"></span>
+            <span id="ball-pip-2" class="ball-pip"></span>
+            <span id="ball-pip-3" class="ball-pip"></span>
+          </div>
+        </div>
+        <div class="shield-row">
+          <span id="badge-ball-save" class="status-badge lit-cyan">BALL SAVE READY</span>
+          <span id="badge-kickback" class="status-badge lit-gold">KICKBACK ON</span>
+        </div>
+        <div class="tilt-row">
+          <span class="sub-title">TILT METER</span>
+          <div class="tilt-bar-track">
+            <div id="tilt-bar-fill" class="tilt-bar-fill"></div>
+          </div>
+          <span id="tilt-label" class="tilt-label">STEADY</span>
+        </div>
+      </section>
+
+      <section class="panel-card plunger-card" aria-label="Plunger Control">
+        <div class="panel-label">SPRING PLUNGER</div>
+        <div class="plunger-meter-wrap">
+          <div class="plunger-track">
+            <div id="plunger-fill" class="plunger-fill"></div>
+          </div>
+          <span id="plunger-pct" class="plunger-pct">0%</span>
+        </div>
+        <button id="btn-launch" class="brass-btn launch-btn" type="button">HOLD SPACE / CLICK TO LAUNCH</button>
+      </section>
+
+      <section class="panel-card controls-card" aria-label="Controls and Actions">
+        <div class="panel-label">CABINET CONTROLS</div>
+        <div class="key-list">
+          <div class="key-row"><span class="key-combo"><kbd>Z</kbd> / <kbd>←</kbd></span><span>Left Flipper + Lane</span></div>
+          <div class="key-row"><span class="key-combo"><kbd>M</kbd> / <kbd>→</kbd></span><span>Right + Upper Flippers</span></div>
+          <div class="key-row"><span class="key-combo"><kbd>SPACE</kbd> / <kbd>↓</kbd></span><span>Hold &amp; Release Plunger</span></div>
+          <div class="key-row"><span class="key-combo"><kbd>W</kbd> / <kbd>↑</kbd></span><span>Nudge Table (Careful!)</span></div>
+          <div class="key-row"><span class="key-combo"><kbd>P</kbd> / <kbd>R</kbd> / <kbd>N</kbd></span><span>Pause / Reset / Sound</span></div>
+        </div>
+        <div class="btn-grid">
+          <button id="btn-new-game" class="brass-btn" type="button">NEW GAME</button>
+          <button id="btn-pause" class="brass-btn" type="button">PAUSE</button>
+          <button id="btn-sound" class="brass-btn" type="button">SOUND: ON</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
