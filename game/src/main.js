@@ -4,7 +4,7 @@ import { createRng } from './rng.js';
 import { buildTableLayout } from './table.js';
 import { createAudioEngine } from './audio.js';
 import { createGameState, resetTableForNewGame, stepGameRules } from './rules.js';
-import { createRenderer } from './render.js';
+import { createRenderer } from './scene3d.js';
 import { createHudController } from './hud.js';
 import { createInputController } from './input.js';
 import { stageDeterministicShot } from './shots.js';
@@ -19,6 +19,19 @@ const state = createGameState(rng);
 const audio = createAudioEngine();
 const canvas = document.getElementById('pinball-canvas');
 const renderer = createRenderer(canvas, table);
+const camBtn = document.getElementById('btn-cam');
+if (camBtn) {
+  camBtn.addEventListener('click', () => {
+    const name = renderer.cycleCamera();
+    camBtn.textContent = name.split(' ')[0];
+  });
+}
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyC' && !e.repeat) {
+    const name = renderer.cycleCamera();
+    if (camBtn) camBtn.textContent = name.split(' ')[0];
+  }
+});
 
 let inputCtrl = null;
 const hud = createHudController(document, {
@@ -78,7 +91,14 @@ if (shotName) {
   const t = stageDeterministicShot(shotName, table, state, audio);
   renderer.render(state, t);
   hud.sync(table, state);
-  window.__SHOT_READY__ = true;
+  let shotFrames = 0;
+  function presentShot() {
+    renderer.render(state, t);
+    shotFrames += 1;
+    if (shotFrames < 8) requestAnimationFrame(presentShot);
+    else window.__SHOT_READY__ = true;
+  }
+  requestAnimationFrame(presentShot);
 } else {
   let accumulator = 0;
   let lastTime = performance.now();

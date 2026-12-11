@@ -122,12 +122,13 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     burst(state, 262, 690, ['#ffffff', '#ffe47a', '#ff6a8a'], 20, 120);
     state.popups = [{ x: 534, y: 654, text: 'SLING +4,500', color: '#ff82ba', life: 0.9, maxLife: 1.0 }];
     state.visualMood = 'warm';
+    state.cameraPreset = 0;
     state.cameraZoom = 1;
     state.rampCombo = 3;
     state.spinnerRevs = 14;
     state.missionText = 'HIT Y FOR 2-BALL · BREAK ICE SHIELDS';
     state.dmdPrimary = '6X HOLIDAY OVERDRIVE!';
-    state.dmdSecondary = 'J·O DOWN · HIT Y FOR 2-BALL RUSH';
+    state.dmdSecondary = 'J·O DOWN · HIT Y FOR 2-BALL';
     state.mode = MODE_PLAYING;
     return 18.6;
   }
@@ -182,6 +183,7 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       { x: 540, y: 470, text: 'SNOW MAGNET', color: '#7ef2ff', life: 0.92, maxLife: 1.0 },
     ];
     state.visualMood = 'blizzard';
+    state.cameraPreset = 1;
     state.cameraZoom = 1;
     state.dmdPrimary = '5-BALL BLIZZARD!';
     state.dmdSecondary = 'SNOW MAGNET · JACKPOT LIT';
@@ -225,6 +227,7 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     burst(state, 354, 296, ['#3df5e6', '#ffffff', '#ffe47a'], 40, 190);
     burst(state, 320, 268, ['#ffb638', '#ffffff'], 18, 120);
     state.visualMood = 'breach';
+    state.cameraPreset = 2;
     state.cameraZoom = 1.38;
     state.cameraFocusX = 394;
     state.cameraFocusY = 324;
@@ -289,6 +292,7 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       { x: 526, y: 356, text: '16X!', color: '#ffffff', life: 0.9, maxLife: 1.0 },
     ];
     state.visualMood = 'wizard';
+    state.cameraPreset = 3;
     state.cameraZoom = 1;
     state.rampCombo = 5;
     state.spinnerRevs = 48;
