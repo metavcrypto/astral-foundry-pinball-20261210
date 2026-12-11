@@ -70,6 +70,19 @@ export function buildTableLayout() {
   walls.push(...polylineToSegments([{ x: 214, y: 104 }, { x: 222, y: 150 }], 'post', 0.62));
   walls.push(...polylineToSegments([{ x: 438, y: 104 }, { x: 430, y: 150 }], 'post', 0.62));
 
+  // Upper-left orbit deflector: routes fast plunges off the left wall into the upper-left flipper & midfield.
+  walls.push(...polylineToSegments([
+    { x: 24, y: 248 },
+    { x: 76, y: 294 },
+    { x: 54, y: 318 },
+  ], 'rail', 0.72));
+
+  // Left-outlane shoulder deflector: steers wall-hugging balls into the left inlane instead of instant drain.
+  walls.push(...polylineToSegments([
+    { x: 24, y: 492 },
+    { x: 60, y: 538 },
+  ], 'rail', 0.68));
+
   // Left & Right Inlane rails feeding smoothly to main flippers.
   walls.push(...polylineToSegments([
     { x: 78, y: 554 },
@@ -103,7 +116,7 @@ export function buildTableLayout() {
     walls.push({ ax: s.pts[1].x, ay: s.pts[1].y, bx: s.pts[2].x, by: s.pts[2].y, kind: 'wall', restitution: 0.55 });
   }
 
-  // Guide posts protecting slingshots, orbits, upper-left pocket, plus forgiving Center Drain Post.
+  // Guide posts protecting slingshots, orbits, upper-left pocket, top plunge drop-in, plus Center Drain Post.
   const posts = [
     { x: 224, y: 734, r: 7 },
     { x: 460, y: 734, r: 7 },
@@ -113,6 +126,7 @@ export function buildTableLayout() {
     { x: 554, y: 546, r: 6.5 },
     { x: 174, y: 294, r: 8 },
     { x: 528, y: 318, r: 8 },
+    { x: 190, y: 92, r: 7.5 },
     { x: 342, y: 774, r: 10, centerPost: true },
   ];
 
