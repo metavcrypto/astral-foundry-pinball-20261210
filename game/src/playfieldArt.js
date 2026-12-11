@@ -44,12 +44,12 @@ export function createPlayfieldAlbedoCanvas(table) {
   const ctx = canvas.getContext('2d');
   ctx.scale(SX, SY);
 
-  // 1. Deep lacquered pine-emerald hardwood base with subtle wood grain.
+  // 1. Deep high-contrast velvet pine-emerald hardwood base so bright luminous pinballs pop instantly!
   const bg = ctx.createLinearGradient(0, 0, 0, table.height);
-  bg.addColorStop(0, '#0a2d20');
-  bg.addColorStop(0.35, '#14523b');
-  bg.addColorStop(0.72, '#0e3c2b');
-  bg.addColorStop(1, '#072017');
+  bg.addColorStop(0, '#071f17');
+  bg.addColorStop(0.38, '#0d3527');
+  bg.addColorStop(0.75, '#09271d');
+  bg.addColorStop(1, '#051510');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, table.width, table.height);
 
@@ -253,17 +253,17 @@ export function createLiveInsertOverlayCanvas() {
 
   function drawPill(x, y, w, h, label, lit, color) {
     ctx.save();
-    ctx.fillStyle = lit ? color : 'rgba(8, 22, 16, 0.85)';
-    ctx.globalAlpha = lit ? 0.92 : 0.72;
+    ctx.fillStyle = lit ? color : 'rgba(6, 18, 13, 0.90)';
+    ctx.globalAlpha = lit ? 0.96 : 0.86;
     ctx.beginPath();
     ctx.roundRect(x - w * 0.5, y - h * 0.5, w, h, 6);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = lit ? '#ffffff' : 'rgba(130, 180, 155, 0.45)';
-    ctx.lineWidth = lit ? 2.2 : 1.2;
+    ctx.strokeStyle = lit ? '#ffffff' : 'rgba(180, 224, 202, 0.65)';
+    ctx.lineWidth = lit ? 2.4 : 1.5;
     ctx.stroke();
-    ctx.fillStyle = lit ? '#0c1814' : '#7ba692';
-    ctx.font = '900 10px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = lit ? '#071410' : '#d2efe0';
+    ctx.font = '900 11px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x, y + 0.5);
@@ -272,17 +272,17 @@ export function createLiveInsertOverlayCanvas() {
 
   function drawCircleInsert(x, y, r, label, lit, color) {
     ctx.save();
-    ctx.fillStyle = lit ? color : 'rgba(8, 22, 16, 0.85)';
-    ctx.globalAlpha = lit ? 0.92 : 0.75;
+    ctx.fillStyle = lit ? color : 'rgba(6, 18, 13, 0.90)';
+    ctx.globalAlpha = lit ? 0.96 : 0.86;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = lit ? '#ffffff' : 'rgba(130, 180, 155, 0.5)';
-    ctx.lineWidth = lit ? 2.4 : 1.4;
+    ctx.strokeStyle = lit ? '#ffffff' : 'rgba(180, 224, 202, 0.65)';
+    ctx.lineWidth = lit ? 2.6 : 1.6;
     ctx.stroke();
-    ctx.fillStyle = lit ? '#0c1814' : '#8cb3a0';
-    ctx.font = `900 ${r > 20 ? 17 : 11}px "Courier New", monospace`;
+    ctx.fillStyle = lit ? '#071410' : '#d8f2e4';
+    ctx.font = `900 ${r > 20 ? 18 : 12}px "Courier New", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x, y + 0.5);
@@ -305,6 +305,24 @@ export function createLiveInsertOverlayCanvas() {
     drawChevron(130, 386, -1.15, 12, PALETTE.magenta, 0.82);
     drawChevron(554, 388, 1.15, 12, PALETTE.emerald, 0.82);
 
+    // Live Jackpot, Super, Skill, Bumper Level, Inlane & Combo Readouts right on the playfield!
+    const mult = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
+    const jackpotVal = `${Math.round((1000000 * mult) / 1000000)}M`;
+    const superVal = `${Math.round((5000000 * mult) / 1000000)}M`;
+    drawPill(238, 392, 134, 18, `JACKPOT ${jackpotVal}`, state.jackpotLit || state.multiballActive, PALETTE.amber);
+    drawPill(446, 392, 134, 18, `SUPER ${superVal}`, state.superJackpotLit || state.wizardTimer > 0, PALETTE.magenta);
+
+    // Upper Skill Shot, Bumper Level, Ramp Combo & Spinner Live Inserts.
+    drawPill(325, 166, 98, 16, 'SKILL +500K', state.skillShotActive, PALETTE.amber);
+    drawPill(494, 326, 96, 16, `BUMP LV.${state.bumperLevel || 1}`, true, PALETTE.brassBright);
+    drawPill(160, 272, 82, 16, `COMBO ${state.rampCombo}X`, state.rampCombo > 0, PALETTE.cyan);
+    drawPill(598, 294, 76, 16, `SPIN ${state.spinnerRevs}`, state.spinnerRevs > 0, PALETTE.brassBright);
+
+    // Left & Right Inlane Bonus Feed Inserts + Lower Defense Readout.
+    drawPill(104, 622, 46, 15, '2X', state.multIndex >= 1, PALETTE.cyan);
+    drawPill(580, 622, 46, 15, '2X', state.multIndex >= 1, PALETTE.magenta);
+    drawPill(342, 658, 126, 16, `HITS ${state.totalHits || 0} · ${state.balls.length} LIVE`, true, PALETTE.cyan);
+
     // 3-Tier Multiball Bar.
     drawPill(244, 434, 68, 22, '2-BALL', state.balls.length >= 2 || state.multiballTier >= 1, PALETTE.cyan);
     drawPill(342, 434, 72, 22, '3-BALL', state.balls.length >= 3 || state.multiballTier >= 2, PALETTE.amber);
@@ -321,23 +339,23 @@ export function createLiveInsertOverlayCanvas() {
     drawPill(379, 504, 64, 21, 'JACKPOT', state.jackpotLit, PALETTE.magenta);
     drawPill(452, 504, 68, 21, 'BLIZZARD', state.wizardTimer > 0, PALETTE.brassBright);
 
-    // Center Multiplier Jewel + 2X/4X/6X/8X Arc.
-    const mult = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
+    // Center Multiplier Jewel (up to 64X!) + 2X/4X/8X/16X/32X Arc.
     drawCircleInsert(342, 558, 28, `${mult}X`, mult > 1, PALETTE.brassBright);
     for (const st of [
-      { x: 256, y: 556, label: '2X', idx: 1 },
-      { x: 288, y: 604, label: '4X', idx: 2 },
-      { x: 396, y: 604, label: '6X', idx: 3 },
-      { x: 428, y: 556, label: '8X', idx: 4 },
+      { x: 248, y: 544, label: '2X', idx: 1 },
+      { x: 266, y: 594, label: '4X', idx: 2 },
+      { x: 342, y: 604, label: '8X', idx: 3 },
+      { x: 418, y: 594, label: '16X', idx: 4 },
+      { x: 436, y: 544, label: '32X', idx: 5 },
     ]) {
-      drawCircleInsert(st.x, st.y, 14, st.label, state.multIndex >= st.idx, PALETTE.brassBright);
+      drawCircleInsert(st.x, st.y, 13.5, st.label, state.multIndex >= st.idx, PALETTE.brassBright);
     }
 
     // Extra Ball, Ball Save, Kickback, H-O-H, J-O-Y, N-O.
-    drawPill(342, 626, 86, 20, 'EXTRA BALL', state.extraBallAwarded || state.score >= 400000, PALETTE.emerald);
+    drawPill(342, 632, 92, 18, 'EXTRA BALL', state.extraBallAwarded || state.score >= 6000000, PALETTE.emerald);
     const saveOn = state.ballSaveTimer > 0 && !state.tilted;
     drawPill(342, 740, 74, 18, saveOn ? `SAVE ${Math.ceil(state.ballSaveTimer)}S` : 'BALL SAVE', saveOn, PALETTE.cyan);
-    drawCircleInsert(table.kickback.x, table.kickback.y, 15, 'KICK', state.kickbackLit, PALETTE.emerald);
+    drawCircleInsert(table.kickback.x, table.kickback.y, 16, 'KICK', state.kickbackLit, PALETTE.emerald);
 
     for (const ro of table.rollovers) {
       const isSkill = state.skillShotActive && ro.id === state.skillShotIndex;
@@ -389,22 +407,36 @@ export function createBackglassCanvas() {
     ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
     ctx.fillText("SANTA'S GRAND 3D PINBALL WORKSHOP", 512, 140);
 
-    // Integrated Physical Pixel DMD Display inside the 3D Backbox!
+    // Integrated Physical Pixel DMD Display inside the 3D Backbox with Multiplier & Multiball Badges!
     ctx.fillStyle = '#140802';
-    ctx.strokeStyle = '#c8922f';
+    ctx.strokeStyle = '#ffd978';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.roundRect(112, 184, 800, 162, 14);
+    ctx.roundRect(72, 174, 880, 178, 14);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#ffcb52';
-    ctx.font = 'bold 64px "Courier New", monospace';
-    ctx.fillText(Math.floor(state.score).toLocaleString('en-US'), 512, 248);
+    // Decorative corner holiday bulbs on Backbox frame.
+    const bulbCols = ['#ff3b5c', '#ffd966', '#3ef298', '#7ef2ff'];
+    for (let i = 0; i < 16; i += 1) {
+      ctx.fillStyle = bulbCols[i % 4];
+      ctx.beginPath();
+      ctx.arc(44 + i * 62, 24, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
+    ctx.fillStyle = '#ffcb52';
+    ctx.font = 'bold 68px "Courier New", monospace';
+    ctx.fillText(Math.floor(state.score).toLocaleString('en-US'), 512, 236);
+
+    const multVal = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
     ctx.fillStyle = '#7ef2ff';
     ctx.font = 'bold 26px "Courier New", monospace';
-    ctx.fillText(`${state.dmdPrimary}  ·  BALL ${state.ballNumber}/${state.maxBalls}`, 512, 314);
+    ctx.fillText(`${state.dmdPrimary}  ·  ${multVal}X  ·  BALL ${state.ballNumber}/${state.maxBalls}  ·  LIVE: ${state.balls.length}`, 512, 302);
+
+    ctx.fillStyle = '#4ef59a';
+    ctx.font = 'bold 20px "Courier New", monospace';
+    ctx.fillText(`JACKPOTS: ${state.jackpots}  ·  COMBO: ${state.rampCombo}X  ·  SPIN: ${state.spinnerRevs}  ·  HITS: ${state.totalHits || 0}`, 512, 336);
   }
 
   return { canvas, update };

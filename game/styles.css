@@ -1,12 +1,12 @@
 :root {
   --bg-obsidian: #081812;
-  --brass-bright: #ffd978;
-  --brass-mid: #d49b38;
-  --cyan-neon: #7ef2ff;
-  --magenta-neon: #ff4769;
-  --amber-dmd: #ffc44d;
-  --text-ivory: #fff7ea;
-  --text-muted: #b0c7bc;
+  --brass-bright: #ffe084;
+  --brass-mid: #d9a13c;
+  --cyan-neon: #8ef6ff;
+  --magenta-neon: #ff5575;
+  --amber-dmd: #ffcc54;
+  --text-ivory: #ffffff;
+  --text-muted: #d2e6dc;
 }
 
 * {
@@ -22,7 +22,9 @@ body {
   overflow: hidden;
   background: radial-gradient(circle at 50% 30%, #1d4434 0%, #160c11 62%, #0a0608 100%);
   color: var(--text-ivory);
-  font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+  font-family: "Segoe UI", "Trebuchet MS", Tahoma, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   user-select: none;
 }
 
@@ -462,14 +464,51 @@ body {
 
 /* Full-bleed canvas styles defined at top of file. */
 
+.mult-ladder.six-col {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+
+.metric-grid.three-col {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.metric-grid.three-col .metric-cell {
+  padding: 4px 5px;
+}
+
+.metric-grid.three-col .metric-val {
+  font-size: 13px;
+}
+
+.event-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 10px;
+}
+
+.feed-line {
+  color: var(--text-ivory);
+  background: rgba(8, 24, 18, 0.72);
+  border-left: 2.5px solid var(--brass-bright);
+  padding: 2.5px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .score-value {
   font-family: "Courier New", Consolas, monospace;
-  font-size: 32px;
+  font-size: 27px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.6px;
   text-align: right;
   color: var(--brass-bright);
-  text-shadow: 0 0 14px rgba(246, 207, 108, 0.45);
+  text-shadow: 0 0 14px rgba(246, 207, 108, 0.55);
   margin: 2px 0 4px;
 }
 

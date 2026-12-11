@@ -51,11 +51,16 @@ export function createHudController(doc, handlers) {
     statSpinner: doc.getElementById('stat-spinner'),
     statJackpots: doc.getElementById('stat-jackpots'),
     statBallsLive: doc.getElementById('stat-balls-live'),
+    statHits: doc.getElementById('stat-hits'),
+    statBumpLv: doc.getElementById('stat-bumplv'),
+    eventFeed: doc.getElementById('event-feed'),
     ebFill: doc.getElementById('eb-fill'),
     ebLabel: doc.getElementById('eb-label'),
     liveBase: doc.getElementById('live-base'),
     liveCitadel: doc.getElementById('live-citadel'),
     liveRamps: doc.getElementById('live-ramps'),
+    liveJpVal: doc.getElementById('live-jp-val'),
+    liveSjpVal: doc.getElementById('live-sjp-val'),
     liveWizard: doc.getElementById('live-wizard'),
     badgeBallSave: doc.getElementById('badge-ball-save'),
     badgeKickback: doc.getElementById('badge-kickback'),
@@ -118,7 +123,7 @@ export function createHudController(doc, handlers) {
         el.stands[i].classList.toggle('lit-emerald', table.standupTargets[i].lit);
       }
       for (let i = 0; i < el.mults.length; i += 1) {
-        el.mults[i].classList.toggle('active', i === state.multIndex);
+        if (el.mults[i]) el.mults[i].classList.toggle('active', i === state.multIndex);
       }
 
       if (el.mbTier2) el.mbTier2.classList.toggle('active', state.balls.length >= 2 || state.multiballTier >= 1);
@@ -129,14 +134,23 @@ export function createHudController(doc, handlers) {
       el.statSpinner.textContent = String(state.spinnerRevs);
       el.statJackpots.textContent = String(state.jackpots);
       el.statBallsLive.textContent = String(state.balls.length);
+      if (el.statHits) el.statHits.textContent = String(state.totalHits || 0);
+      if (el.statBumpLv) el.statBumpLv.textContent = `LV.${state.bumperLevel || 1}`;
+
+      if (el.eventFeed && state.eventFeed) {
+        el.eventFeed.innerHTML = state.eventFeed.slice(0, 3).map((l) => `<div class="feed-line">${l}</div>`).join('');
+      }
 
       const ebPct = Math.min(100, Math.round((state.score / SCORES.extraBallThreshold) * 100));
       el.ebFill.style.width = `${ebPct}%`;
       el.ebLabel.textContent = state.extraBallAwarded || ebPct >= 100 ? 'EARNED +1!' : `${ebPct}%`;
 
+      const multNow = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
       el.liveBase.textContent = fmt(state.baseScore);
       el.liveCitadel.textContent = fmt(state.citadelScore);
       el.liveRamps.textContent = fmt(state.rampScore);
+      if (el.liveJpVal) el.liveJpVal.textContent = fmt(SCORES.jackpot * multNow);
+      if (el.liveSjpVal) el.liveSjpVal.textContent = fmt(SCORES.superJackpot * multNow);
       if (state.wizardTimer > 0) {
         el.liveWizard.textContent = `2X ACTIVE (${Math.ceil(state.wizardTimer)}S)`;
         el.liveWizard.className = 'wiz-on';

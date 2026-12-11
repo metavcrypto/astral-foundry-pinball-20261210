@@ -62,6 +62,7 @@ export function createBall(id, x = TABLE.plungerX, y = 782) {
     magnaHold: false,
     rolloverCooldown: [0, 0, 0],
     spinnerInside: false,
+    stuckTimer: 0,
     trail: [],
   };
 }
@@ -73,6 +74,7 @@ export function stepPhysics(table, state, input, dt, events, rng) {
   state.tiltCharge = Math.max(0, state.tiltCharge - PHYSICS.tiltDecayPerSec * dt);
   if (table.saucer.cooldown > 0) table.saucer.cooldown = Math.max(0, table.saucer.cooldown - dt);
   if (table.kickback.flash > 0) table.kickback.flash = Math.max(0, table.kickback.flash - dt);
+  if (table.rightKickback && table.rightKickback.flash > 0) table.rightKickback.flash = Math.max(0, table.rightKickback.flash - dt);
   for (const b of table.bumpers) {
     b.flash = Math.max(0, b.flash - dt * 4.5);
     b.scale += (1 - b.scale) * Math.min(1, dt * 16);
@@ -252,6 +254,20 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         const k = PHYSICS.maxSpeed / spd;
         ball.vx *= k;
         ball.vy *= k;
+      }
+
+      // Anti-stuck watchdog: if a live playfield ball ever wedges/pins for >1.2s, kick it cleanly free!
+      if (!ball.inShooterLane && ball.layer === 0 && !ball.saucerHold && !ball.magnaHold) {
+        if (spd < 34) {
+          ball.stuckTimer = (ball.stuckTimer || 0) + subDt;
+          if (ball.stuckTimer > 1.2) {
+            ball.stuckTimer = 0;
+            ball.vy = -440;
+            ball.vx = (ball.x < TABLE.width * 0.5 ? 1 : -1) * 190;
+          }
+        } else {
+          ball.stuckTimer = 0;
+        }
       }
 
       ball.x += ball.vx * subDt;
@@ -545,12 +561,12 @@ export function stepPhysics(table, state, input, dt, events, rng) {
         }
       }
 
-      // Left Outlane Kickback defense.
+      // Classic Left Outlane Kickback: 1-shot earned defense (re-armed only by completing N·O standups).
       if (state.kickbackLit && !state.tilted && ball.vy > 0) {
-        const dKb = Math.hypot(ball.x - table.kickback.x, ball.y - table.kickback.y);
-        if (dKb < table.kickback.r + ball.r * 0.4) {
-          ball.vy = -840;
-          ball.vx = 105;
+        const dKbL = Math.hypot(ball.x - table.kickback.x, ball.y - table.kickback.y);
+        if (dKbL < table.kickback.r + ball.r * 0.45) {
+          ball.vy = -880;
+          ball.vx = 155;
           state.kickbackLit = false;
           table.kickback.flash = 1;
           events.push({ type: 'kickback', x: table.kickback.x, y: table.kickback.y });

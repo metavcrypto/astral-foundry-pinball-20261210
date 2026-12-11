@@ -6,11 +6,14 @@ export function createGameState(rng) {
   return {
     mode: MODE_TITLE,
     score: 0,
-    highScore: 250000,
+    highScore: 15000000,
     baseScore: 0,
     citadelScore: 0,
     rampScore: 0,
     jackpots: 0,
+    totalHits: 0,
+    playSeconds: 0,
+    eventFeed: ['READY · LAUNCH BALL', 'HIT J·O·Y FOR 2-BALL', 'BREAK ICE FOR 5-BALL'],
     ballNumber: 1,
     maxBalls: 4,
     extraBallAwarded: false,
@@ -74,10 +77,43 @@ function spawnParticles(state, x, y, color, count = 12) {
   if (state.particles.length > 200) state.particles.splice(0, state.particles.length - 200);
 }
 
+function pushFeed(state, line) {
+  if (!state.eventFeed) state.eventFeed = [];
+  state.eventFeed.unshift(line);
+  if (state.eventFeed.length > 4) state.eventFeed.length = 4;
+}
+
+function spawnExtraLiveBall(state, reason) {
+  if (state.balls.length >= 6) return false;
+  const nb = createBall(state.nextBallId++, 320 + (state.balls.length % 2 === 0 ? -48 : 48), 184);
+  nb.inShooterLane = false;
+  nb.vx = (state.balls.length % 2 === 0 ? -170 : 170);
+  nb.vy = 150;
+  state.balls.push(nb);
+  state.multiballActive = true;
+  state.jackpotLit = true;
+  state.ballSaveTimer = Math.max(state.ballSaveTimer, 10);
+  addPopup(state, 320, 224, '+1 BALL ADDED!', PALETTE.emerald);
+  pushFeed(state, `${reason} → +1 LIVE BALL!`);
+  return true;
+}
+
+function advanceMultiplier(state, reason = '') {
+  if (state.multIndex < MULTIPLIER_STEPS.length - 1) {
+    state.multIndex += 1;
+    const mult = MULTIPLIER_STEPS[state.multIndex];
+    if (mult > state.maxMultReached) state.maxMultReached = mult;
+    if (reason) pushFeed(state, `${reason} → ${mult}X MULT!`);
+    return mult;
+  }
+  return MULTIPLIER_STEPS[state.multIndex];
+}
+
 function awardPoints(state, rawPoints, category = 'base') {
   const mult = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
   const pts = rawPoints * mult;
   state.score += pts;
+  state.totalHits = (state.totalHits || 0) + 1;
   if (category === 'ramp') state.rampScore += pts;
   else if (category === 'citadel') state.citadelScore += pts;
   else state.baseScore += pts;
@@ -86,7 +122,8 @@ function awardPoints(state, rawPoints, category = 'base') {
     state.extraBallAwarded = true;
     state.maxBalls += 1;
     addPopup(state, 342, 460, 'EXTRA BALL +1!', PALETTE.emerald);
-    setDmd(state, 'EXTRA BALL EARNED!', '500,000 PT MILESTONE', 3.0);
+    setDmd(state, 'EXTRA BALL EARNED!', '8,000,000 PT MILESTONE', 3.0);
+    pushFeed(state, 'EXTRA BALL +1 EARNED!');
   }
   return pts;
 }
@@ -104,6 +141,9 @@ export function resetTableForNewGame(table, state) {
   state.citadelScore = 0;
   state.rampScore = 0;
   state.jackpots = 0;
+  state.totalHits = 0;
+  state.playSeconds = 0;
+  state.eventFeed = ['BALL 1 READY · LAUNCH!', 'J·O·Y = 2-BALL + MULT UP', 'RAMPS = COMBO + MULT UP'];
   state.ballNumber = 1;
   state.maxBalls = 4;
   state.extraBallAwarded = false;
@@ -178,6 +218,7 @@ export function stepGameRules(table, state, input, dt, audio) {
   if (anyInPlayfield && state.ballSaveTimer > 0 && !state.tilted) {
     state.ballSaveTimer = Math.max(0, state.ballSaveTimer - dt);
   }
+  if (anyInPlayfield) state.playSeconds = (state.playSeconds || 0) + dt;
   if (state.wizardTimer > 0) {
     state.wizardTimer = Math.max(0, state.wizardTimer - dt);
   }
@@ -286,9 +327,10 @@ export function stepGameRules(table, state, input, dt, audio) {
           const mult = MULTIPLIER_STEPS[state.multIndex];
           if (mult > state.maxMultReached) state.maxMultReached = mult;
           const bonusPts = awardPoints(state, SCORES.arcComplete);
-          setDmd(state, `BONUS MULTIPLIER ${mult}X`, `A·R·C COMPLETE +${bonusPts.toLocaleString('en-US')}`, 2.8);
-          addPopup(state, 325, 168, `${mult}X MULTIPLIER!`, PALETTE.brassBright);
-          audio.play('powerup');
+          spawnExtraLiveBall(state, 'H·O·H LANES');
+          setDmd(state, `${mult}X + ADD-A-BALL!`, `H·O·H COMPLETE +${bonusPts.toLocaleString('en-US')}`, 2.8);
+          addPopup(state, 325, 168, `${mult}X +1 BALL!`, PALETTE.brassBright);
+          audio.play('multiball');
         }
         break;
       }
@@ -303,6 +345,7 @@ export function stepGameRules(table, state, input, dt, audio) {
           state.lockLit = true;
           state.kickbackLit = true;
           state.bumperLevel = Math.min(3, state.bumperLevel + 1);
+          advanceMultiplier(state, 'J·O·Y BANK');
           const bankPts = awardPoints(state, SCORES.dropBankComplete);
           if (state.balls.length < 2) {
             state.multiballActive = true;
@@ -336,9 +379,11 @@ export function stepGameRules(table, state, input, dt, audio) {
         if (table.standupTargets.every((st) => st.lit)) {
           for (const st of table.standupTargets) st.lit = false;
           state.kickbackLit = true;
+          advanceMultiplier(state, 'N·O BANK');
           const compPts = awardPoints(state, SCORES.standupComplete);
-          setDmd(state, 'KICKBACK RE-ARMED', `G·E COMPLETE +${compPts.toLocaleString('en-US')}`, 2.5);
-          addPopup(state, 560, 340, 'KICKBACK ON!', PALETTE.emerald);
+          if (state.multiballActive) spawnExtraLiveBall(state, 'N·O STANDUPS');
+          setDmd(state, 'LEFT KICKBACK ARMED!', `N·O COMPLETE +${compPts.toLocaleString('en-US')}`, 2.5);
+          addPopup(state, 560, 340, 'KICKBACK + MULT!', PALETTE.emerald);
           audio.play('powerup');
         }
         break;
@@ -348,7 +393,9 @@ export function stepGameRules(table, state, input, dt, audio) {
         state.spinnerRevs += ev.revs;
         const pts = awardPoints(state, SCORES.spinnerPerRev * ev.revs);
         audio.play('spinner');
-        if (state.spinnerRevs % 5 === 0) {
+        if (state.spinnerRevs > 0 && state.spinnerRevs % 12 === 0) {
+          spawnExtraLiveBall(state, '12X SPINNER');
+        } else if (state.spinnerRevs % 5 === 0) {
           addPopup(state, ev.x, ev.y + 38, `SPIN +${pts.toLocaleString('en-US')}`, PALETTE.cyan);
         }
         break;
@@ -357,7 +404,8 @@ export function stepGameRules(table, state, input, dt, audio) {
       case 'ramp_enter': {
         state.skillShotActive = false;
         state.rampCombo += 1;
-        state.rampComboTimer = 7.5;
+        state.rampComboTimer = 8.5;
+        if (state.rampCombo >= 2) advanceMultiplier(state, `${state.rampCombo}X RAMP`);
         audio.play('ramp');
         spawnParticles(state, ev.x, ev.y, ev.ramp.color, 18);
         if (state.multiballActive && state.jackpotLit) {

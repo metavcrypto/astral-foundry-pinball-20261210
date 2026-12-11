@@ -77,10 +77,14 @@ export function buildTableLayout() {
     { x: 54, y: 318 },
   ], 'rail', 0.72));
 
-  // Left-outlane shoulder deflector: steers wall-hugging balls into the left inlane instead of instant drain.
+  // Left & Right outlane shoulder deflectors: steer wall-hugging balls into inlanes instead of unfair drains.
   walls.push(...polylineToSegments([
     { x: 24, y: 492 },
-    { x: 60, y: 538 },
+    { x: 62, y: 538 },
+  ], 'rail', 0.68));
+  walls.push(...polylineToSegments([
+    { x: 660, y: 492 },
+    { x: 622, y: 538 },
   ], 'rail', 0.68));
 
   // Left & Right Inlane rails feeding smoothly to main flippers.
@@ -127,7 +131,7 @@ export function buildTableLayout() {
     { x: 174, y: 294, r: 8 },
     { x: 528, y: 318, r: 8 },
     { x: 190, y: 92, r: 7.5 },
-    { x: 342, y: 774, r: 10, centerPost: true },
+    { x: 342, y: 810, r: 7.5, centerPost: true },
   ];
 
   // Centerpiece Destructible Landmark: Solar Citadel (x=320, y=268) with 3 Shield Plates.
@@ -245,20 +249,20 @@ export function buildTableLayout() {
     },
   ];
 
-  // Three Forgiving Flippers: Longer Left/Right main bats (smaller center drain gap) + Upper-Left Whip Flipper.
+  // Three Forgiving Flippers: Properly gapped from center post (zero pinch!) + Upper-Left Whip Flipper.
   const flippers = [
     {
       id: 'left',
       side: 'left',
       pivotX: 226,
       pivotY: 736,
-      length: 106,
-      baseR: 10.5,
-      tipR: 6.5,
-      restAngle: 0.45,
+      length: 98,
+      baseR: 10,
+      tipR: 6,
+      restAngle: 0.44,
       activeAngle: -0.56,
-      angle: 0.45,
-      prevAngle: 0.45,
+      angle: 0.44,
+      prevAngle: 0.44,
       angularVel: 0,
     },
     {
@@ -266,13 +270,13 @@ export function buildTableLayout() {
       side: 'right',
       pivotX: 458,
       pivotY: 736,
-      length: 106,
-      baseR: 10.5,
-      tipR: 6.5,
-      restAngle: Math.PI - 0.45,
+      length: 98,
+      baseR: 10,
+      tipR: 6,
+      restAngle: Math.PI - 0.44,
       activeAngle: Math.PI + 0.56,
-      angle: Math.PI - 0.45,
-      prevAngle: Math.PI - 0.45,
+      angle: Math.PI - 0.44,
+      prevAngle: Math.PI - 0.44,
       angularVel: 0,
     },
     {
@@ -291,11 +295,17 @@ export function buildTableLayout() {
     },
   ];
 
-  // Left Outlane Kickback defense.
+  // Dual Outlane Kickback defenses (Left & Right — no unavoidable side drains!).
   const kickback = {
     x: 50,
     y: 666,
-    r: 17,
+    r: 20,
+    flash: 0,
+  };
+  const rightKickback = {
+    x: 634,
+    y: 666,
+    r: 20,
     flash: 0,
   };
 
@@ -318,5 +328,6 @@ export function buildTableLayout() {
     ramps,
     flippers,
     kickback,
+    rightKickback,
   };
 }

@@ -82,16 +82,19 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       if (state.mode === MODE_OVER) resetTableForNewGame(table, state);
     }
     state.ballNumber = 2;
-    state.multIndex = 3;
-    state.maxMultReached = 6;
+    state.multIndex = 4;
+    state.maxMultReached = 16;
     state.locksCollected = 2;
     state.kickbackLit = true;
-    state.ballSaveTimer = 9;
-    state.baseScore = 1085600;
-    state.citadelScore = 940000;
-    state.rampScore = 820000;
+    state.ballSaveTimer = 14;
+    state.baseScore = 10856000;
+    state.citadelScore = 9400000;
+    state.rampScore = 8200000;
     state.score = state.baseScore + state.citadelScore + state.rampScore;
-    state.highScore = 3420000;
+    state.highScore = 34200000;
+    state.totalHits = 86;
+    state.bumperLevel = 3;
+    state.eventFeed = ['SLEIGH RAMP +4,000,000', 'J·O·Y BANK → 16X MULT!', 'HO! BUMPER +800,000'];
     table.citadelShields[0].intact = false;
     table.rollovers[0].lit = true;
     table.rollovers[1].lit = true;
@@ -120,14 +123,14 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     table.slingshots[1].flash = 0.8;
     state.particles = [];
     burst(state, 262, 690, ['#ffffff', '#ffe47a', '#ff6a8a'], 20, 120);
-    state.popups = [{ x: 534, y: 654, text: 'SLING +4,500', color: '#ff82ba', life: 0.9, maxLife: 1.0 }];
+    state.popups = [{ x: 534, y: 654, text: 'SLEIGH +4,000,000', color: '#ffe57f', life: 0.9, maxLife: 1.0 }];
     state.visualMood = 'warm';
     state.cameraPreset = 0;
     state.cameraZoom = 1;
     state.rampCombo = 3;
     state.spinnerRevs = 14;
     state.missionText = 'HIT Y FOR 2-BALL · BREAK ICE SHIELDS';
-    state.dmdPrimary = '6X HOLIDAY OVERDRIVE!';
+    state.dmdPrimary = '16X HOLIDAY RUSH!';
     state.dmdSecondary = 'J·O DOWN · HIT Y FOR 2-BALL';
     state.mode = MODE_PLAYING;
     return 18.6;
@@ -139,8 +142,8 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       stepGameRules(table, state, autopilotInput(table, state, i), dt, audio);
     }
     state.locksCollected = 3;
-    state.multIndex = 3;
-    state.maxMultReached = 6;
+    state.multIndex = 4;
+    state.maxMultReached = 16;
     state.multiballActive = true;
     state.multiballTier = 3;
     state.jackpotLit = true;
@@ -148,6 +151,9 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     state.jackpots = 2;
     state.ballSaveTimer = 18;
     state.kickbackLit = true;
+    state.totalHits = 142;
+    state.bumperLevel = 3;
+    state.eventFeed = ['5-BALL JACKPOT +16M!', 'SNOW MAGNET LOCK!', 'RAMP COMBO → 16X MULT!'];
     table.citadel.breached = true;
     for (const sh of table.citadelShields) sh.intact = false;
     table.dropTargets[0].down = true;
@@ -173,14 +179,14 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     burst(state, 320, 268, ['#ffd978', '#ffffff'], 26, 150);
     burst(state, 520, 416, ['#7ef2ff', '#ffffff'], 18, 110);
 
-    state.baseScore = 1362500;
-    state.citadelScore = 1240000;
-    state.rampScore = 1080000;
+    state.baseScore = 13625000;
+    state.citadelScore = 12400000;
+    state.rampScore = 10800000;
     state.score = state.baseScore + state.citadelScore + state.rampScore;
     state.highScore = Math.max(state.highScore, state.score);
     state.popups = [
-      { x: 330, y: 186, text: '5-BALL JACKPOT +210,000', color: '#ffe57f', life: 0.95, maxLife: 1.0 },
-      { x: 540, y: 470, text: 'SNOW MAGNET', color: '#7ef2ff', life: 0.92, maxLife: 1.0 },
+      { x: 330, y: 186, text: '5-BALL JACKPOT +16M!', color: '#ffe57f', life: 0.95, maxLife: 1.0 },
+      { x: 540, y: 470, text: 'SNOW MAGNET!', color: '#7ef2ff', life: 0.92, maxLife: 1.0 },
     ];
     state.visualMood = 'blizzard';
     state.cameraPreset = 1;
@@ -199,16 +205,19 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       if (state.mode === MODE_OVER) resetTableForNewGame(table, state);
     }
     state.ballNumber = 2;
-    state.multIndex = 2;
-    state.maxMultReached = 4;
+    state.multIndex = 3;
+    state.maxMultReached = 8;
     state.locksCollected = 1;
     state.kickbackLit = true;
-    state.ballSaveTimer = 6;
-    state.baseScore = 824800;
-    state.citadelScore = 760000;
-    state.rampScore = 610000;
+    state.ballSaveTimer = 12;
+    state.baseScore = 8248000;
+    state.citadelScore = 7600000;
+    state.rampScore = 6100000;
     state.score = state.baseScore + state.citadelScore + state.rampScore;
     state.highScore = Math.max(state.highScore, state.score);
+    state.totalHits = 68;
+    state.bumperLevel = 2;
+    state.eventFeed = ['ICE SHIELD S3 SHATTERED!', 'STAR VAULT +6,000,000', 'H·O·H ORBIT → 8X MULT!'];
 
     table.citadel.breached = false;
     table.citadelShields[0].intact = false;
@@ -250,21 +259,24 @@ export function stageDeterministicShot(shotName, table, state, audio) {
       if (state.mode === MODE_OVER) resetTableForNewGame(table, state);
     }
     state.ballNumber = 3;
-    state.multIndex = 4;
-    state.maxMultReached = 8;
+    state.multIndex = 5;
+    state.maxMultReached = 32;
     state.wizardTimer = 18;
     state.multiballActive = true;
     state.multiballTier = 3;
     state.jackpotLit = true;
     state.superJackpotLit = true;
-    state.jackpots = 3;
+    state.jackpots = 4;
     state.ballSaveTimer = 18;
     state.kickbackLit = true;
-    state.baseScore = 3142800;
-    state.citadelScore = 2980000;
-    state.rampScore = 2520000;
+    state.baseScore = 31428000;
+    state.citadelScore = 29800000;
+    state.rampScore = 27414800;
     state.score = state.baseScore + state.citadelScore + state.rampScore;
     state.highScore = state.score;
+    state.totalHits = 248;
+    state.bumperLevel = 3;
+    state.eventFeed = ['SUPER JACKPOT +32M!', '64X BLIZZARD WIZARD!', 'EXTRA BALL +1 EARNED!'];
     table.citadel.breached = true;
     for (const sh of table.citadelShields) sh.intact = false;
     for (const r of table.rollovers) r.lit = true;
@@ -288,17 +300,17 @@ export function stageDeterministicShot(shotName, table, state, audio) {
     burst(state, 492, 236, ['#ffd978', '#ffffff', '#ff4769'], 34, 170);
     burst(state, 320, 268, ['#ffd978', '#7ef2ff'], 26, 160);
     state.popups = [
-      { x: 330, y: 186, text: 'SUPER JACKPOT +3,200,000', color: '#ffe57f', life: 0.96, maxLife: 1.0 },
-      { x: 526, y: 356, text: '16X!', color: '#ffffff', life: 0.9, maxLife: 1.0 },
+      { x: 330, y: 186, text: 'SUPER JACKPOT +32M!', color: '#ffe57f', life: 0.96, maxLife: 1.0 },
+      { x: 526, y: 356, text: '64X!', color: '#ffffff', life: 0.9, maxLife: 1.0 },
     ];
     state.visualMood = 'wizard';
     state.cameraPreset = 3;
     state.cameraZoom = 1;
     state.rampCombo = 5;
     state.spinnerRevs = 48;
-    state.missionText = '5-BALL BLIZZARD WIZARD: ALL SCORES 2X!';
-    state.dmdPrimary = '5-BALL BLIZZARD 2X!';
-    state.dmdSecondary = '8X x 2X = 16X HOLIDAY FRENZY';
+    state.missionText = '5-BALL BLIZZARD WIZARD: 64X SCORING!';
+    state.dmdPrimary = '64X BLIZZARD WIZARD!';
+    state.dmdSecondary = '32X x 2X = 64X MEGA FRENZY';
     state.mode = MODE_PLAYING;
     return 42.0;
   }

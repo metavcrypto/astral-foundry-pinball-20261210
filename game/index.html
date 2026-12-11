@@ -66,25 +66,35 @@
           <span id="mb-tier-3" class="mb-pill">3-BALL</span>
           <span id="mb-tier-5" class="mb-pill">5-BALL ❄</span>
         </div>
-        <div class="mult-ladder">
+        <div class="mult-ladder six-col">
           <span id="mult-1" class="mult-chip active">1X</span>
           <span id="mult-2" class="mult-chip">2X</span>
           <span id="mult-4" class="mult-chip">4X</span>
-          <span id="mult-6" class="mult-chip">6X</span>
           <span id="mult-8" class="mult-chip">8X</span>
+          <span id="mult-16" class="mult-chip">16X</span>
+          <span id="mult-32" class="mult-chip">32X</span>
         </div>
         <div id="mission-banner" class="mission-banner">SHATTER 3 ICE SHIELDS TO UNLOCK</div>
       </section>
 
+      <section class="panel-card feed-card" aria-label="Live Event Feed">
+        <div class="panel-label">LIVE EVENT FEED</div>
+        <div id="event-feed" class="event-feed">
+          <div class="feed-line">READY · LAUNCH BALL</div>
+          <div class="feed-line">J·O·Y = 2-BALL + MULT UP</div>
+          <div class="feed-line">RAMPS = COMBO + MULT UP</div>
+        </div>
+      </section>
+
       <section class="panel-card metrics-card" aria-label="Live Telemetry">
         <div class="panel-label">SHOT TELEMETRY &amp; EXTRA BALL</div>
-        <div class="metric-grid">
+        <div class="metric-grid three-col">
           <div class="metric-cell">
-            <span class="metric-name">RAMP COMBO</span>
+            <span class="metric-name">COMBO</span>
             <span id="stat-combo" class="metric-val">0X</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-name">SPINNER REVS</span>
+            <span class="metric-name">SPINNER</span>
             <span id="stat-spinner" class="metric-val">0</span>
           </div>
           <div class="metric-cell">
@@ -92,12 +102,20 @@
             <span id="stat-jackpots" class="metric-val">0</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-name">LIVE BALLS</span>
+            <span class="metric-name">BALLS</span>
             <span id="stat-balls-live" class="metric-val">1</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-name">HITS</span>
+            <span id="stat-hits" class="metric-val">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-name">BUMP LV</span>
+            <span id="stat-bumplv" class="metric-val">LV.1</span>
           </div>
         </div>
         <div class="eb-row">
-          <span class="sub-title">EXTRA BALL (500K)</span>
+          <span class="sub-title">EXTRA BALL (8M)</span>
           <span id="eb-label" class="eb-label">0%</span>
         </div>
         <div class="plunger-track"><div id="eb-fill" class="eb-fill"></div></div>
@@ -172,11 +190,13 @@
       </section>
 
       <section class="panel-card ledger-card" aria-label="Score Breakdown">
-        <div class="panel-label">LIVE SCORE BREAKDOWN</div>
+        <div class="panel-label">LIVE SCORE &amp; JACKPOT POOLS</div>
         <div class="mini-ledger">
           <div class="mini-row"><span>BASE TABLE</span><span id="live-base">0</span></div>
           <div class="mini-row"><span>STAR VAULT</span><span id="live-citadel">0</span></div>
           <div class="mini-row"><span>SLEIGH &amp; CHIMNEY</span><span id="live-ramps">0</span></div>
+          <div class="mini-row"><span>JACKPOT VALUE</span><span id="live-jp-val" class="wiz-on">1,000,000</span></div>
+          <div class="mini-row"><span>SUPER JACKPOT</span><span id="live-sjp-val" class="wiz-on">5,000,000</span></div>
           <div class="mini-row"><span>5-BALL BLIZZARD</span><span id="live-wizard" class="wiz-off">0/2 JACKPOTS</span></div>
         </div>
       </section>
