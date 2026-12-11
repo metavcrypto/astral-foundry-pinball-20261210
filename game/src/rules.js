@@ -12,7 +12,9 @@ export function createGameState(rng) {
     rampScore: 0,
     jackpots: 0,
     ballNumber: 1,
-    maxBalls: 3,
+    maxBalls: 4,
+    extraBallAwarded: false,
+    wizardTimer: 0,
     multIndex: 0,
     maxMultReached: 1,
     balls: [createBall(1)],
@@ -26,6 +28,7 @@ export function createGameState(rng) {
     lockLit: false,
     locksCollected: 0,
     multiballActive: false,
+    multiballTier: 0,
     jackpotLit: false,
     superJackpotLit: false,
     rampCombo: 0,
@@ -72,13 +75,19 @@ function spawnParticles(state, x, y, color, count = 12) {
 }
 
 function awardPoints(state, rawPoints, category = 'base') {
-  const mult = MULTIPLIER_STEPS[state.multIndex];
+  const mult = MULTIPLIER_STEPS[state.multIndex] * (state.wizardTimer > 0 ? 2 : 1);
   const pts = rawPoints * mult;
   state.score += pts;
   if (category === 'ramp') state.rampScore += pts;
   else if (category === 'citadel') state.citadelScore += pts;
   else state.baseScore += pts;
   if (state.score > state.highScore) state.highScore = state.score;
+  if (!state.extraBallAwarded && state.score >= SCORES.extraBallThreshold) {
+    state.extraBallAwarded = true;
+    state.maxBalls += 1;
+    addPopup(state, 342, 460, 'EXTRA BALL +1!', PALETTE.emerald);
+    setDmd(state, 'EXTRA BALL EARNED!', '500,000 PT MILESTONE', 3.0);
+  }
   return pts;
 }
 
@@ -96,6 +105,9 @@ export function resetTableForNewGame(table, state) {
   state.rampScore = 0;
   state.jackpots = 0;
   state.ballNumber = 1;
+  state.maxBalls = 4;
+  state.extraBallAwarded = false;
+  state.wizardTimer = 0;
   state.multIndex = 0;
   state.maxMultReached = 1;
   state.balls = [createBall(1)];
@@ -109,6 +121,7 @@ export function resetTableForNewGame(table, state) {
   state.lockLit = false;
   state.locksCollected = 0;
   state.multiballActive = false;
+  state.multiballTier = 0;
   state.jackpotLit = false;
   state.superJackpotLit = false;
   state.rampCombo = 0;
@@ -164,6 +177,9 @@ export function stepGameRules(table, state, input, dt, audio) {
   const anyInPlayfield = state.balls.some((b) => !b.inShooterLane);
   if (anyInPlayfield && state.ballSaveTimer > 0 && !state.tilted) {
     state.ballSaveTimer = Math.max(0, state.ballSaveTimer - dt);
+  }
+  if (state.wizardTimer > 0) {
+    state.wizardTimer = Math.max(0, state.wizardTimer - dt);
   }
 
   if (input.leftLaneShift) shiftRolloverLanes(table, -1);
@@ -285,12 +301,29 @@ export function stepGameRules(table, state, input, dt, audio) {
         if (table.dropTargets.every((d) => d.down)) {
           for (const d of table.dropTargets) d.down = false;
           state.lockLit = true;
+          state.kickbackLit = true;
           state.bumperLevel = Math.min(3, state.bumperLevel + 1);
           const bankPts = awardPoints(state, SCORES.dropBankComplete);
-          state.missionText = 'SOLAR LOCK LIT! SHOOT CITADEL CORE';
-          setDmd(state, 'LOCK IS LIT!', `SHOOT CITADEL · +${bankPts.toLocaleString('en-US')}`, 3.0);
-          addPopup(state, 126, 360, 'LOCK LIT!', PALETTE.brassBright);
-          audio.play('powerup');
+          if (state.balls.length < 2) {
+            state.multiballActive = true;
+            state.multiballTier = Math.max(state.multiballTier, 1);
+            state.jackpotLit = true;
+            state.ballSaveTimer = Math.max(state.ballSaveTimer, 12);
+            const bonusBall = createBall(state.nextBallId++, 244, 178);
+            bonusBall.inShooterLane = false;
+            bonusBall.vx = 180;
+            bonusBall.vy = 140;
+            state.balls.push(bonusBall);
+            setDmd(state, '2-BALL SLEIGH RUSH!', `J·O·Y COMPLETE +${bankPts.toLocaleString('en-US')}`, 3.2);
+            state.missionText = '2-BALL SLEIGH RUSH · SHOOT RAMPS!';
+            addPopup(state, 168, 360, '2-BALL MULTIBALL!', PALETTE.brassBright);
+            audio.play('multiball');
+          } else {
+            state.missionText = 'VAULT LOCK LIT! SHOOT STAR VAULT';
+            setDmd(state, 'VAULT LOCK LIT!', `J·O·Y COMPLETE +${bankPts.toLocaleString('en-US')}`, 3.0);
+            addPopup(state, 126, 360, 'LOCK LIT!', PALETTE.brassBright);
+            audio.play('powerup');
+          }
         }
         break;
       }
@@ -331,9 +364,27 @@ export function stepGameRules(table, state, input, dt, audio) {
           state.jackpots += 1;
           const jPts = awardPoints(state, SCORES.jackpot, 'ramp');
           state.superJackpotLit = true;
-          setDmd(state, 'JACKPOT!!', `+${jPts.toLocaleString('en-US')} · CITADEL SUPER LIT!`, 3.2);
+          if (state.jackpots >= 2 && state.wizardTimer <= 0) {
+            state.wizardTimer = 25;
+            state.multiballTier = 3;
+            state.ballSaveTimer = Math.max(state.ballSaveTimer, 25);
+            awardPoints(state, SCORES.wizardBonus, 'citadel');
+            while (state.balls.length < 5) {
+              const bx = 220 + state.balls.length * 64;
+              const nb = createBall(state.nextBallId++, bx, 178);
+              nb.inShooterLane = false;
+              nb.vx = (state.balls.length % 2 === 0 ? 1 : -1) * 190;
+              nb.vy = 140;
+              state.balls.push(nb);
+            }
+            setDmd(state, '5-BALL BLIZZARD 2X!', '25S INFINITE BALL SAVE', 4.0);
+            state.missionText = '5-BALL BLIZZARD WIZARD: ALL SCORES 2X!';
+            audio.play('multiball');
+          } else {
+            setDmd(state, 'HOLIDAY JACKPOT!', `+${jPts.toLocaleString('en-US')} · SUPER LIT`, 3.2);
+            state.missionText = 'SHOOT STAR VAULT FOR SUPER JACKPOT!';
+          }
           addPopup(state, ev.x, ev.y - 16, `JACKPOT +${jPts.toLocaleString('en-US')}`, PALETTE.brassBright);
-          state.missionText = 'SHOOT CITADEL CORE FOR SUPER JACKPOT!';
           audio.play('jackpot');
         } else {
           const pts = awardPoints(state, SCORES.rampBase * state.rampCombo, 'ramp');
@@ -362,21 +413,21 @@ export function stepGameRules(table, state, input, dt, audio) {
           if (state.locksCollected >= 3) {
             state.locksCollected = 0;
             state.multiballActive = true;
+            state.multiballTier = Math.max(state.multiballTier, 2);
             state.jackpotLit = true;
-            state.ballSaveTimer = Math.max(state.ballSaveTimer, 10);
+            state.ballSaveTimer = Math.max(state.ballSaveTimer, 15);
             const mbPts = awardPoints(state, SCORES.multiballStart, 'citadel');
-            const b2 = createBall(state.nextBallId++, 256, 174);
-            b2.inShooterLane = false;
-            b2.vx = -210;
-            b2.vy = 130;
-            const b3 = createBall(state.nextBallId++, 416, 174);
-            b3.inShooterLane = false;
-            b3.vx = 225;
-            b3.vy = 140;
-            state.balls.push(b2, b3);
-            setDmd(state, 'SOLAR COLLAPSE MULTIBALL!', `3 BALLS LIVE · JACKPOT LIT +${mbPts.toLocaleString('en-US')}`, 4.0);
-            state.missionText = 'MULTIBALL: SHOOT RAMPS FOR JACKPOT!';
-            addPopup(state, 320, 210, 'SOLAR COLLAPSE 3-BALL!', PALETTE.brassBright);
+            while (state.balls.length < 3) {
+              const idx = state.balls.length;
+              const nb = createBall(state.nextBallId++, idx === 1 ? 256 : 416, 174);
+              nb.inShooterLane = false;
+              nb.vx = idx === 1 ? -210 : 225;
+              nb.vy = 135;
+              state.balls.push(nb);
+            }
+            setDmd(state, '3-BALL GIFT VAULT!', `JACKPOT LIT · +${mbPts.toLocaleString('en-US')}`, 4.0);
+            state.missionText = '3-BALL MULTIBALL: SHOOT RAMPS FOR 5-BALL!';
+            addPopup(state, 320, 210, '3-BALL GIFT VAULT!', PALETTE.brassBright);
             audio.play('multiball');
           } else {
             const lPts = awardPoints(state, SCORES.lockAward, 'citadel');

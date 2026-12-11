@@ -1,12 +1,12 @@
 :root {
-  --bg-obsidian: #050812;
-  --brass-bright: #f6cf6c;
-  --brass-mid: #c5963a;
-  --cyan-neon: #3df5e6;
-  --magenta-neon: #ff4fa3;
-  --amber-dmd: #ffb638;
-  --text-ivory: #f6efe0;
-  --text-muted: #98a4c4;
+  --bg-obsidian: #081812;
+  --brass-bright: #ffd978;
+  --brass-mid: #d49b38;
+  --cyan-neon: #7ef2ff;
+  --magenta-neon: #ff4769;
+  --amber-dmd: #ffc44d;
+  --text-ivory: #fff7ea;
+  --text-muted: #b0c7bc;
 }
 
 * {
@@ -20,7 +20,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #182348 0%, #070a15 72%, #030409 100%);
+  background: radial-gradient(circle at 50% 30%, #1d4434 0%, #160c11 62%, #0a0608 100%);
   color: var(--text-ivory);
   font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
   user-select: none;
@@ -43,15 +43,16 @@ body {
   flex-direction: column;
   gap: 8px;
   min-height: 0;
+  padding: 2px 0;
 }
 
 .marquee {
-  background: linear-gradient(155deg, #251b0c 0%, #111932 55%, #1e1326 100%);
-  border: 2px solid var(--brass-mid);
+  background: linear-gradient(160deg, #681325 0%, #380b16 55%, #112e22 100%);
+  border: 1.5px solid rgba(255, 217, 120, 0.72);
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 10px 10px 8px;
   text-align: center;
-  box-shadow: inset 0 0 18px rgba(246, 207, 108, 0.16), 0 6px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 18px rgba(255, 217, 120, 0.16), 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .marquee-crest {
@@ -78,11 +79,43 @@ body {
 }
 
 .panel-card {
-  background: linear-gradient(180deg, rgba(22, 31, 58, 0.94) 0%, rgba(11, 17, 34, 0.98) 100%);
-  border: 1.5px solid rgba(197, 150, 58, 0.58);
+  background: linear-gradient(180deg, rgba(16, 48, 36, 0.94) 0%, rgba(9, 26, 20, 0.98) 100%);
+  border: 1.5px solid rgba(212, 155, 56, 0.62);
   border-radius: 9px;
   padding: 8px 10px;
   box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.14), 0 5px 12px rgba(0, 0, 0, 0.38);
+}
+
+.mb-tier-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+
+.mb-pill {
+  text-align: center;
+  padding: 3.5px 0;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: #091d16;
+  border: 1px solid #2b5443;
+  color: #6b9180;
+}
+
+.mb-pill.active {
+  background: rgba(126, 242, 255, 0.22);
+  border-color: var(--cyan-neon);
+  color: #e6fdff;
+  box-shadow: 0 0 8px rgba(126, 242, 255, 0.45);
+}
+
+.mb-pill.active-gold {
+  background: linear-gradient(180deg, #ff5b7a 0%, #a81430 100%);
+  border-color: var(--brass-bright);
+  color: #fff6d4;
+  box-shadow: 0 0 10px rgba(255, 71, 105, 0.65);
 }
 
 .panel-label {
@@ -96,15 +129,16 @@ body {
 }
 
 .dmd-screen {
+  margin-top: 10px;
   background:
-    radial-gradient(rgba(255, 182, 56, 0.13) 1px, transparent 1px),
-    linear-gradient(180deg, #130902 0%, #1d1004 100%);
+    radial-gradient(rgba(255, 182, 56, 0.11) 1px, transparent 1px),
+    linear-gradient(180deg, #120a03 0%, #1b1005 100%);
   background-size: 4px 4px, 100% 100%;
-  border: 2px solid #593a12;
+  border: 1.5px solid #593a12;
   border-radius: 6px;
   padding: 8px 8px;
   text-align: center;
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8);
 }
 
 .dmd-primary {
@@ -162,7 +196,8 @@ body {
 .mult-ladder {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+  gap: 5px;
+  margin: 10px 0;
 }
 
 .mult-chip {
@@ -230,6 +265,69 @@ body {
   background: rgba(255, 92, 64, 0.16);
   border-color: #ff6e48;
   color: #ff9c80;
+}
+
+.lamp-dot.lit-cyan {
+  background: rgba(61, 245, 230, 0.24);
+  border-color: var(--cyan-neon);
+  color: #e6fffc;
+  box-shadow: 0 0 8px rgba(61, 245, 230, 0.45);
+}
+
+.lamp-dot.lit-emerald {
+  background: rgba(71, 245, 156, 0.24);
+  border-color: #47f59c;
+  color: #e6fff2;
+  box-shadow: 0 0 8px rgba(71, 245, 156, 0.45);
+}
+
+.eb-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 4px;
+}
+
+.eb-label {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #47f59c;
+}
+
+.eb-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #1ea870 0%, #47f59c 100%);
+  box-shadow: 0 0 8px rgba(71, 245, 156, 0.5);
+}
+
+.mini-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mini-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mini-row span:last-child {
+  color: var(--text-ivory);
+  font-weight: 700;
+}
+
+.wiz-on {
+  color: var(--brass-bright) !important;
+  text-shadow: 0 0 8px rgba(246, 207, 108, 0.6);
+}
+
+.wiz-off {
+  color: var(--cyan-neon) !important;
 }
 
 .lock-orbs {
@@ -312,13 +410,13 @@ body {
 
 .bezel-frame {
   position: relative;
-  height: calc(100vh - 20px);
-  aspect-ratio: 720 / 840;
+  height: calc(100vh - 18px);
+  aspect-ratio: 780 / 860;
   max-width: 100%;
   border-radius: 14px;
   padding: 5px;
-  background: linear-gradient(145deg, #c99d45 0%, #4e3711 45%, #e7be64 100%);
-  box-shadow: 0 0 36px rgba(61, 245, 230, 0.16), 0 12px 32px rgba(0, 0, 0, 0.75);
+  background: linear-gradient(145deg, #dfaf4f 0%, #523810 45%, #f5ce74 100%);
+  box-shadow: 0 0 42px rgba(246, 207, 108, 0.18), 0 14px 36px rgba(0, 0, 0, 0.8);
 }
 
 #pinball-canvas {
@@ -352,18 +450,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.ball-counter {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  margin: 12px 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(197, 150, 58, 0.22);
 }
 
 .ball-num {
   font-family: "Courier New", Consolas, monospace;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text-ivory);
 }
@@ -576,9 +670,16 @@ kbd {
 }
 
 .title-overlay {
-  top: 63%;
-  width: 68%;
+  top: 72%;
+  width: 66%;
+  padding: 11px 16px;
+}
+
+.summary-overlay {
+  top: 66%;
+  width: 66%;
   padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(13, 19, 39, 0.88) 0%, rgba(8, 12, 26, 0.92) 100%);
 }
 
 .hidden {

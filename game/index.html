@@ -3,30 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Astral Foundry: Solar Citadel — Widebody Pinball</title>
+  <title>North Pole Pinball: Santa's Workshop — 3D Pinball</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div id="cabinet" class="cabinet">
     <aside id="left-panel" class="side-panel left-panel">
       <header class="marquee">
-        <div class="marquee-crest">✦ SOLAR CITADEL EDITION ✦</div>
-        <h1 class="marquee-title">ASTRAL FOUNDRY</h1>
-        <p class="marquee-sub">WIDEBODY SOLID-STATE PINBALL</p>
+        <div class="marquee-crest">❄ SANTA'S WORKSHOP · 3D PINBALL ❄</div>
+        <h1 class="marquee-title">NORTH POLE</h1>
+        <div id="dmd-screen" class="dmd-screen">
+          <div id="dmd-primary" class="dmd-primary">WORKSHOP READY</div>
+          <div id="dmd-secondary" class="dmd-secondary">BREAK ICE · LOCK 3 · 5-BALL BLIZZARD</div>
+        </div>
       </header>
 
-      <section class="panel-card dmd-frame" aria-label="Dot Matrix Display">
-        <div class="panel-label">DOT MATRIX TELEMETRY</div>
-        <div id="dmd-screen" class="dmd-screen">
-          <div id="dmd-primary" class="dmd-primary">SOLAR CITADEL ARMED</div>
-          <div id="dmd-secondary" class="dmd-secondary">BREACH SHIELDS · LOCK MULTIBALL</div>
-        </div>
-      </section>
-
-      <section class="panel-card" aria-label="Citadel Armor and Multiball">
-        <div class="panel-label">CITADEL ARMOR &amp; SUPERNOVA</div>
+      <section class="panel-card" aria-label="Targets and Multiball">
+        <div class="panel-label">HOLIDAY TARGETS &amp; MULTIBALL</div>
         <div class="sub-row">
-          <span class="sub-title">SHIELD PLATES</span>
+          <span class="sub-title">ICE SHIELDS</span>
           <div class="lamp-row">
             <span id="lamp-shield-0" class="lamp-dot lit-shield">S1</span>
             <span id="lamp-shield-1" class="lamp-dot lit-shield">S2</span>
@@ -34,37 +29,40 @@
           </div>
         </div>
         <div class="sub-row">
-          <span class="sub-title">DROP F·O·R</span>
+          <span class="sub-title">DROP J·O·Y (2-BALL)</span>
           <div class="lamp-row">
-            <span id="lamp-drop-0" class="lamp-dot">F</span>
+            <span id="lamp-drop-0" class="lamp-dot">J</span>
             <span id="lamp-drop-1" class="lamp-dot">O</span>
-            <span id="lamp-drop-2" class="lamp-dot">R</span>
+            <span id="lamp-drop-2" class="lamp-dot">Y</span>
           </div>
         </div>
         <div class="sub-row">
-          <span class="sub-title">STAND G·E</span>
+          <span class="sub-title">STAND N·O (KICK)</span>
           <div class="lamp-row">
-            <span id="lamp-stand-0" class="lamp-dot">G</span>
-            <span id="lamp-stand-1" class="lamp-dot">E</span>
+            <span id="lamp-stand-0" class="lamp-dot">N</span>
+            <span id="lamp-stand-1" class="lamp-dot">O</span>
+          </div>
+        </div>
+        <div class="sub-row">
+          <span class="sub-title">ORBIT H·O·H</span>
+          <div class="lamp-row">
+            <span id="lamp-lane-0" class="lamp-dot">H</span>
+            <span id="lamp-lane-1" class="lamp-dot">O</span>
+            <span id="lamp-lane-2" class="lamp-dot">H</span>
           </div>
         </div>
         <div class="lock-row">
-          <span class="sub-title">SOLAR LOCK</span>
+          <span class="sub-title">VAULT LOCK</span>
           <div class="lock-orbs">
             <span id="lock-orb-0" class="lock-orb">1</span>
             <span id="lock-orb-1" class="lock-orb">2</span>
             <span id="lock-orb-2" class="lock-orb">3</span>
           </div>
         </div>
-        <div id="mission-banner" class="mission-banner">SHATTER 3 CITADEL SHIELDS TO BREACH</div>
-      </section>
-
-      <section class="panel-card" aria-label="Table Multipliers and Lanes">
-        <div class="panel-label">ORBIT LANES &amp; MULTIPLIER</div>
-        <div class="lamp-row arc-row">
-          <span id="lamp-lane-0" class="lamp-pill">A</span>
-          <span id="lamp-lane-1" class="lamp-pill">R</span>
-          <span id="lamp-lane-2" class="lamp-pill">C</span>
+        <div class="mb-tier-row">
+          <span id="mb-tier-2" class="mb-pill">2-BALL</span>
+          <span id="mb-tier-3" class="mb-pill">3-BALL</span>
+          <span id="mb-tier-5" class="mb-pill">5-BALL ❄</span>
         </div>
         <div class="mult-ladder">
           <span id="mult-1" class="mult-chip active">1X</span>
@@ -73,10 +71,11 @@
           <span id="mult-6" class="mult-chip">6X</span>
           <span id="mult-8" class="mult-chip">8X</span>
         </div>
+        <div id="mission-banner" class="mission-banner">SHATTER 3 ICE SHIELDS TO UNLOCK</div>
       </section>
 
-      <section class="panel-card metrics-card" aria-label="Live Shot Telemetry">
-        <div class="panel-label">SHOT METRICS</div>
+      <section class="panel-card metrics-card" aria-label="Live Telemetry">
+        <div class="panel-label">SHOT TELEMETRY &amp; EXTRA BALL</div>
         <div class="metric-grid">
           <div class="metric-cell">
             <span class="metric-name">RAMP COMBO</span>
@@ -95,21 +94,26 @@
             <span id="stat-balls-live" class="metric-val">1</span>
           </div>
         </div>
+        <div class="eb-row">
+          <span class="sub-title">EXTRA BALL (500K)</span>
+          <span id="eb-label" class="eb-label">0%</span>
+        </div>
+        <div class="plunger-track"><div id="eb-fill" class="eb-fill"></div></div>
       </section>
     </aside>
 
     <main id="playfield-stage" class="playfield-stage">
       <div class="bezel-frame">
-        <canvas id="pinball-canvas" width="720" height="840"></canvas>
+        <canvas id="pinball-canvas" width="780" height="860"></canvas>
 
         <div id="title-overlay" class="overlay-card title-overlay hidden">
-          <div class="overlay-badge">WIDEBODY EDITION · TABLE 01</div>
-          <h2 class="overlay-heading">SOLAR CITADEL</h2>
-          <p class="overlay-desc">Destructible Citadel Armor · Upper-Left Whip Flipper · Magna-Flux Catch · 3-Ball Collapse</p>
+          <div class="overlay-badge">SANTA'S WORKSHOP EDITION</div>
+          <h2 class="overlay-heading">NORTH POLE PINBALL</h2>
+          <p class="overlay-desc">3D Holiday Table · 2/3/5-Ball Blizzard Multiball · Snow Magnet · 16X Wizard Mode</p>
           <div class="overlay-actions">
-            <button id="btn-play-start" class="brass-btn primary" type="button">INSERT COIN &amp; PLAY</button>
+            <button id="btn-play-start" class="brass-btn primary" type="button">PLAY NOW</button>
           </div>
-          <div class="overlay-hint">SPACE LAUNCH · Z / M FLIPPERS · E MAGNA-FLUX</div>
+          <div class="overlay-hint">SPACE LAUNCH · Z / M FLIPPERS · E SNOW MAGNET</div>
         </div>
 
         <div id="pause-overlay" class="overlay-card pause-overlay hidden">
@@ -122,15 +126,14 @@
         </div>
 
         <div id="summary-overlay" class="overlay-card summary-overlay hidden">
-          <div class="overlay-badge">GAME COMPLETE · AUDIT LEDGER</div>
+          <div class="overlay-badge">GAME COMPLETE</div>
           <h2 class="overlay-heading">FINAL SCORE</h2>
           <div id="summary-final-score" class="summary-score">0</div>
           <div class="summary-breakdown">
-            <div class="sum-row"><span>BASE TABLE SCORE</span><span id="sum-base">0</span></div>
-            <div class="sum-row"><span>CITADEL ARMOR BONUS</span><span id="sum-citadel">0</span></div>
-            <div class="sum-row"><span>RAMP &amp; COMBO BONUS</span><span id="sum-ramps">0</span></div>
-            <div class="sum-row"><span>JACKPOTS CLAIMED</span><span id="sum-jackpots">0</span></div>
-            <div class="sum-row"><span>MAX MULTIPLIER</span><span id="sum-mult">1X</span></div>
+            <div class="sum-row"><span>BASE TABLE</span><span id="sum-base">0</span></div>
+            <div class="sum-row"><span>CITADEL BONUS</span><span id="sum-citadel">0</span></div>
+            <div class="sum-row"><span>RAMP COMBOS</span><span id="sum-ramps">0</span></div>
+            <div class="sum-row"><span>JACKPOTS</span><span id="sum-jackpots">0</span></div>
             <div class="sum-row highlight"><span>HIGH SCORE</span><span id="sum-high">0</span></div>
           </div>
           <div class="overlay-actions">
@@ -142,67 +145,61 @@
 
     <aside id="right-panel" class="side-panel right-panel">
       <section class="panel-card score-card" aria-label="Scoreboard">
-        <div class="panel-label">SCORE</div>
+        <div class="panel-label">SCORE &amp; DEFENSE</div>
         <div id="score-value" class="score-value">000,000</div>
         <div class="highscore-row">
           <span>HIGH SCORE</span>
           <span id="high-score-value">250,000</span>
         </div>
-      </section>
-
-      <section class="panel-card ball-card" aria-label="Ball and Save Status">
-        <div class="panel-label">BALL &amp; DEFENSE</div>
         <div class="ball-status-row">
-          <div class="ball-counter">
-            <span class="sub-title">BALL</span>
-            <span id="ball-number" class="ball-num">1 / 3</span>
-          </div>
+          <span id="ball-number" class="ball-num">BALL 1 / 4</span>
           <div class="ball-pips">
             <span id="ball-pip-1" class="ball-pip active"></span>
-            <span id="ball-pip-2" class="ball-pip"></span>
-            <span id="ball-pip-3" class="ball-pip"></span>
+            <span id="ball-pip-2" class="ball-pip active"></span>
+            <span id="ball-pip-3" class="ball-pip active"></span>
+            <span id="ball-pip-4" class="ball-pip active"></span>
           </div>
         </div>
         <div class="shield-row">
-          <span id="badge-ball-save" class="status-badge lit-cyan">BALL SAVE READY</span>
+          <span id="badge-ball-save" class="status-badge lit-cyan">SAVE 18S</span>
           <span id="badge-kickback" class="status-badge lit-gold">KICKBACK ON</span>
         </div>
         <div class="tilt-row">
           <span class="sub-title">TILT</span>
-          <div class="tilt-bar-track">
-            <div id="tilt-bar-fill" class="tilt-bar-fill"></div>
-          </div>
+          <div class="tilt-bar-track"><div id="tilt-bar-fill" class="tilt-bar-fill"></div></div>
           <span id="tilt-label" class="tilt-label">STEADY</span>
         </div>
       </section>
 
-      <section class="panel-card magna-card" aria-label="Magna-Flux Coil">
-        <div class="panel-label">MAGNA-FLUX CATCH COIL</div>
-        <div class="plunger-meter-wrap">
-          <div class="plunger-track">
-            <div id="magna-fill" class="magna-fill"></div>
-          </div>
-          <span id="magna-pct" class="plunger-pct">100%</span>
+      <section class="panel-card ledger-card" aria-label="Score Breakdown">
+        <div class="panel-label">LIVE SCORE BREAKDOWN</div>
+        <div class="mini-ledger">
+          <div class="mini-row"><span>BASE TABLE</span><span id="live-base">0</span></div>
+          <div class="mini-row"><span>STAR VAULT</span><span id="live-citadel">0</span></div>
+          <div class="mini-row"><span>SLEIGH &amp; CHIMNEY</span><span id="live-ramps">0</span></div>
+          <div class="mini-row"><span>5-BALL BLIZZARD</span><span id="live-wizard" class="wiz-off">0/2 JACKPOTS</span></div>
         </div>
-        <button id="btn-magna" class="brass-btn magna-btn" type="button">HOLD E / SHIFT · MAGNETIZE</button>
       </section>
 
-      <section class="panel-card plunger-card" aria-label="Plunger Control">
-        <div class="panel-label">SPRING PLUNGER</div>
+      <section class="panel-card action-card" aria-label="Tactical Controls">
+        <div class="panel-label">SNOW MAGNET &amp; PLUNGER</div>
         <div class="plunger-meter-wrap">
-          <div class="plunger-track">
-            <div id="plunger-fill" class="plunger-fill"></div>
-          </div>
+          <div class="plunger-track"><div id="magna-fill" class="magna-fill"></div></div>
+          <span id="magna-pct" class="plunger-pct">100%</span>
+        </div>
+        <button id="btn-magna" class="brass-btn magna-btn" type="button">HOLD E · SNOW MAGNET</button>
+        <div class="plunger-meter-wrap" style="margin-top: 8px;">
+          <div class="plunger-track"><div id="plunger-fill" class="plunger-fill"></div></div>
           <span id="plunger-pct" class="plunger-pct">0%</span>
         </div>
         <button id="btn-launch" class="brass-btn launch-btn" type="button">HOLD SPACE · LAUNCH</button>
       </section>
 
-      <section class="panel-card controls-card" aria-label="Controls and Actions">
+      <section class="panel-card controls-card" aria-label="Controls">
         <div class="panel-label">CABINET CONTROLS</div>
         <div class="key-list">
           <div class="key-row"><span class="key-combo"><kbd>Z</kbd> / <kbd>←</kbd></span><span>Left + Upper Flippers</span></div>
-          <div class="key-row"><span class="key-combo"><kbd>M</kbd> / <kbd>→</kbd></span><span>Right Flipper + Lane</span></div>
+          <div class="key-row"><span class="key-combo"><kbd>M</kbd> / <kbd>→</kbd></span><span>Right Flipper + Shift</span></div>
           <div class="key-row"><span class="key-combo"><kbd>E</kbd> / <kbd>SHIFT</kbd></span><span>Magna-Flux Catch</span></div>
           <div class="key-row"><span class="key-combo"><kbd>SPACE</kbd> / <kbd>W</kbd></span><span>Launch / Nudge</span></div>
         </div>

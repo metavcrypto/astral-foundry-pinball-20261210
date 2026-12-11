@@ -103,7 +103,7 @@ export function buildTableLayout() {
     walls.push({ ax: s.pts[1].x, ay: s.pts[1].y, bx: s.pts[2].x, by: s.pts[2].y, kind: 'wall', restitution: 0.55 });
   }
 
-  // Guide posts protecting slingshots, orbits, and upper-left flipper pocket.
+  // Guide posts protecting slingshots, orbits, upper-left pocket, plus forgiving Center Drain Post.
   const posts = [
     { x: 224, y: 734, r: 7 },
     { x: 460, y: 734, r: 7 },
@@ -113,6 +113,7 @@ export function buildTableLayout() {
     { x: 554, y: 546, r: 6.5 },
     { x: 174, y: 294, r: 8 },
     { x: 528, y: 318, r: 8 },
+    { x: 342, y: 774, r: 10, centerPost: true },
   ];
 
   // Centerpiece Destructible Landmark: Solar Citadel (x=320, y=268) with 3 Shield Plates.
@@ -141,11 +142,11 @@ export function buildTableLayout() {
     pulse: 0,
   };
 
-  // Three Starcore Pop Bumpers arranged in the upper-right Elwin cluster.
+  // Three Holiday Ornament Pop Bumpers arranged in the upper-right cluster.
   const bumpers = [
-    { id: 0, x: 454, y: 212, r: 24, label: 'SOL', flash: 0, scale: 1 },
-    { id: 1, x: 534, y: 226, r: 24, label: 'NOVA', flash: 0, scale: 1 },
-    { id: 2, x: 492, y: 284, r: 25, label: 'CORE', flash: 0, scale: 1 },
+    { id: 0, x: 454, y: 212, r: 24, label: 'HO!', flash: 0, scale: 1 },
+    { id: 1, x: 534, y: 226, r: 24, label: 'STAR', flash: 0, scale: 1 },
+    { id: 2, x: 492, y: 284, r: 25, label: 'BELL', flash: 0, scale: 1 },
   ];
 
   // Player-activated Magna-Flux Electromagnet (right-midfield tactical catch).
@@ -159,24 +160,24 @@ export function buildTableLayout() {
     flash: 0,
   };
 
-  // Top A-R-C Rollover Lanes.
+  // Top H-O-H Holiday Rollover Lanes.
   const rollovers = [
-    { id: 0, letter: 'A', x: 252, y: 122, r: 15, lit: false, flash: 0 },
-    { id: 1, letter: 'R', x: 325, y: 122, r: 15, lit: false, flash: 0 },
-    { id: 2, letter: 'C', x: 398, y: 122, r: 15, lit: false, flash: 0 },
+    { id: 0, letter: 'H', x: 252, y: 122, r: 15, lit: false, flash: 0 },
+    { id: 1, letter: 'O', x: 325, y: 122, r: 15, lit: false, flash: 0 },
+    { id: 2, letter: 'H', x: 398, y: 122, r: 15, lit: false, flash: 0 },
   ];
 
-  // Left 3-Bank Drop Targets (F-O-R).
+  // Left 3-Bank Drop Targets (J-O-Y).
   const dropTargets = [
-    { id: 0, letter: 'F', ax: 56, ay: 326, bx: 68, by: 352, down: false, flash: 0 },
+    { id: 0, letter: 'J', ax: 56, ay: 326, bx: 68, by: 352, down: false, flash: 0 },
     { id: 1, letter: 'O', ax: 71, ay: 360, bx: 83, by: 386, down: false, flash: 0 },
-    { id: 2, letter: 'R', ax: 86, ay: 394, bx: 98, by: 420, down: false, flash: 0 },
+    { id: 2, letter: 'Y', ax: 86, ay: 394, bx: 98, by: 420, down: false, flash: 0 },
   ];
 
-  // Right 2-Bank Standup Targets (G-E).
+  // Right 2-Bank Standup Targets (N-O).
   const standupTargets = [
-    { id: 0, letter: 'G', ax: 610, ay: 344, bx: 602, by: 374, lit: false, flash: 0 },
-    { id: 1, letter: 'E', ax: 596, ay: 384, bx: 588, by: 414, lit: false, flash: 0 },
+    { id: 0, letter: 'N', ax: 610, ay: 344, bx: 602, by: 374, lit: false, flash: 0 },
+    { id: 1, letter: 'O', ax: 596, ay: 384, bx: 588, by: 414, lit: false, flash: 0 },
   ];
 
   // Right Orbit Spinner (ideal target for Upper-Left Flipper cross-shot!).
@@ -189,22 +190,22 @@ export function buildTableLayout() {
     angle: 0,
   };
 
-  // Two Elevated 2.5D Transparent & Wireform Ramps returning cleanly to Left/Right Inlanes.
+  // Two Clean Non-Crossing Outer Wireform Ramps (Sleigh Ramp left, Chimney Express right).
   const ramps = [
     {
       id: 'nebula-arch',
-      name: 'NEBULA RAMP',
-      color: '#3df5e6',
-      entry: { x: 148, y: 204, r: 24 },
-      exitInlane: { x: 102, y: 582, vx: 0, vy: 215 },
+      name: 'SLEIGH RAMP',
+      color: '#7ef2ff',
+      entry: { x: 152, y: 204, r: 26 },
+      exitInlane: { x: 102, y: 582, vx: 0, vy: 200 },
       path: [
-        { x: 148, y: 204 },
-        { x: 112, y: 130 },
-        { x: 186, y: 66 },
-        { x: 348, y: 58 },
-        { x: 492, y: 98 },
-        { x: 486, y: 168 },
-        { x: 248, y: 392 },
+        { x: 152, y: 204 },
+        { x: 112, y: 128 },
+        { x: 176, y: 72 },
+        { x: 256, y: 60 },
+        { x: 120, y: 92 },
+        { x: 52, y: 210 },
+        { x: 56, y: 400 },
         { x: 102, y: 526 },
         { x: 102, y: 582 },
       ],
@@ -212,18 +213,17 @@ export function buildTableLayout() {
     },
     {
       id: 'forge-bridge',
-      name: 'FORGE BRIDGE',
-      color: '#ff4fa3',
-      entry: { x: 404, y: 212, r: 24 },
-      exitInlane: { x: 582, y: 582, vx: 0, vy: 215 },
+      name: 'CHIMNEY RAMP',
+      color: '#ff4769',
+      entry: { x: 410, y: 208, r: 26 },
+      exitInlane: { x: 582, y: 582, vx: 0, vy: 200 },
       path: [
-        { x: 404, y: 212 },
-        { x: 432, y: 126 },
-        { x: 364, y: 68 },
-        { x: 216, y: 74 },
-        { x: 140, y: 154 },
-        { x: 174, y: 274 },
-        { x: 422, y: 406 },
+        { x: 410, y: 208 },
+        { x: 448, y: 126 },
+        { x: 522, y: 84 },
+        { x: 608, y: 146 },
+        { x: 636, y: 274 },
+        { x: 626, y: 424 },
         { x: 582, y: 526 },
         { x: 582, y: 582 },
       ],
@@ -231,20 +231,20 @@ export function buildTableLayout() {
     },
   ];
 
-  // Three Flippers: Left main, Right main, and Upper-Left Whip Flipper (aims across to Forge Bridge & Spinner!).
+  // Three Forgiving Flippers: Longer Left/Right main bats (smaller center drain gap) + Upper-Left Whip Flipper.
   const flippers = [
     {
       id: 'left',
       side: 'left',
       pivotX: 226,
       pivotY: 736,
-      length: 92,
-      baseR: 10,
-      tipR: 6,
-      restAngle: 0.48,
+      length: 106,
+      baseR: 10.5,
+      tipR: 6.5,
+      restAngle: 0.45,
       activeAngle: -0.56,
-      angle: 0.48,
-      prevAngle: 0.48,
+      angle: 0.45,
+      prevAngle: 0.45,
       angularVel: 0,
     },
     {
@@ -252,13 +252,13 @@ export function buildTableLayout() {
       side: 'right',
       pivotX: 458,
       pivotY: 736,
-      length: 92,
-      baseR: 10,
-      tipR: 6,
-      restAngle: Math.PI - 0.48,
+      length: 106,
+      baseR: 10.5,
+      tipR: 6.5,
+      restAngle: Math.PI - 0.45,
       activeAngle: Math.PI + 0.56,
-      angle: Math.PI - 0.48,
-      prevAngle: Math.PI - 0.48,
+      angle: Math.PI - 0.45,
+      prevAngle: Math.PI - 0.45,
       angularVel: 0,
     },
     {
@@ -266,13 +266,13 @@ export function buildTableLayout() {
       side: 'left',
       pivotX: 102,
       pivotY: 454,
-      length: 64,
-      baseR: 8,
-      tipR: 5,
-      restAngle: 0.56,
+      length: 68,
+      baseR: 8.5,
+      tipR: 5.5,
+      restAngle: 0.54,
       activeAngle: -0.46,
-      angle: 0.56,
-      prevAngle: 0.56,
+      angle: 0.54,
+      prevAngle: 0.54,
       angularVel: 0,
     },
   ];

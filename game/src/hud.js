@@ -1,5 +1,5 @@
-// Cabinet DOM HUD controller: syncs score, Citadel shield lamps, Magna-Flux charge, DMD, and overlays.
-import { MODE_OVER, MODE_PAUSED, MODE_TITLE, MULTIPLIER_STEPS, PHYSICS } from './config.js';
+// High-density cabinet DOM HUD controller synced to targets, locks, Wizard mode, Extra Ball, and Tilt.
+import { MODE_OVER, MODE_PAUSED, MODE_TITLE, MULTIPLIER_STEPS, PHYSICS, SCORES } from './config.js';
 
 function fmt(num) {
   return Math.floor(num).toLocaleString('en-US');
@@ -17,18 +17,13 @@ export function createHudController(doc, handlers) {
       doc.getElementById('ball-pip-1'),
       doc.getElementById('ball-pip-2'),
       doc.getElementById('ball-pip-3'),
+      doc.getElementById('ball-pip-4'),
     ],
     shields: [
       doc.getElementById('lamp-shield-0'),
       doc.getElementById('lamp-shield-1'),
       doc.getElementById('lamp-shield-2'),
     ],
-    lanes: [
-      doc.getElementById('lamp-lane-0'),
-      doc.getElementById('lamp-lane-1'),
-      doc.getElementById('lamp-lane-2'),
-    ],
-    mults: MULTIPLIER_STEPS.map((m) => doc.getElementById(`mult-${m}`)),
     drops: [
       doc.getElementById('lamp-drop-0'),
       doc.getElementById('lamp-drop-1'),
@@ -38,15 +33,30 @@ export function createHudController(doc, handlers) {
       doc.getElementById('lamp-stand-0'),
       doc.getElementById('lamp-stand-1'),
     ],
+    lanes: [
+      doc.getElementById('lamp-lane-0'),
+      doc.getElementById('lamp-lane-1'),
+      doc.getElementById('lamp-lane-2'),
+    ],
+    mults: MULTIPLIER_STEPS.map((m) => doc.getElementById(`mult-${m}`)),
     locks: [
       doc.getElementById('lock-orb-0'),
       doc.getElementById('lock-orb-1'),
       doc.getElementById('lock-orb-2'),
     ],
+    mbTier2: doc.getElementById('mb-tier-2'),
+    mbTier3: doc.getElementById('mb-tier-3'),
+    mbTier5: doc.getElementById('mb-tier-5'),
     statCombo: doc.getElementById('stat-combo'),
     statSpinner: doc.getElementById('stat-spinner'),
     statJackpots: doc.getElementById('stat-jackpots'),
     statBallsLive: doc.getElementById('stat-balls-live'),
+    ebFill: doc.getElementById('eb-fill'),
+    ebLabel: doc.getElementById('eb-label'),
+    liveBase: doc.getElementById('live-base'),
+    liveCitadel: doc.getElementById('live-citadel'),
+    liveRamps: doc.getElementById('live-ramps'),
+    liveWizard: doc.getElementById('live-wizard'),
     badgeBallSave: doc.getElementById('badge-ball-save'),
     badgeKickback: doc.getElementById('badge-kickback'),
     tiltFill: doc.getElementById('tilt-bar-fill'),
@@ -63,7 +73,6 @@ export function createHudController(doc, handlers) {
     sumCitadel: doc.getElementById('sum-citadel'),
     sumRamps: doc.getElementById('sum-ramps'),
     sumJackpots: doc.getElementById('sum-jackpots'),
-    sumMult: doc.getElementById('sum-mult'),
     sumHigh: doc.getElementById('sum-high'),
     btnSound: doc.getElementById('btn-sound'),
     btnLaunch: doc.getElementById('btn-launch'),
@@ -92,30 +101,53 @@ export function createHudController(doc, handlers) {
       el.dmdPrimary.textContent = state.dmdPrimary;
       el.dmdSecondary.textContent = state.dmdSecondary;
       el.mission.textContent = state.missionText;
-      el.ballNum.textContent = `${state.ballNumber} / ${state.maxBalls}`;
+      el.ballNum.textContent = `BALL ${state.ballNumber} / ${state.maxBalls}`;
 
+      for (let i = 0; i < el.ballPips.length; i += 1) {
+        if (el.ballPips[i]) {
+          el.ballPips[i].classList.toggle('active', i >= state.ballNumber - 1 && i < state.maxBalls);
+        }
+      }
       for (let i = 0; i < 3; i += 1) {
-        el.ballPips[i].classList.toggle('active', i >= state.ballNumber - 1);
-        el.lanes[i].classList.toggle('lit', table.rollovers[i].lit);
-        el.drops[i].classList.toggle('lit', table.dropTargets[i].down);
         el.locks[i].classList.toggle('lit', i < state.locksCollected || state.multiballActive);
         el.shields[i].className = `lamp-dot ${table.citadelShields[i].intact ? 'lit-shield' : 'broken'}`;
+        el.drops[i].classList.toggle('lit', table.dropTargets[i].down);
+        el.lanes[i].classList.toggle('lit-cyan', table.rollovers[i].lit);
       }
       for (let i = 0; i < 2; i += 1) {
-        el.stands[i].classList.toggle('lit', table.standupTargets[i].lit);
+        el.stands[i].classList.toggle('lit-emerald', table.standupTargets[i].lit);
       }
       for (let i = 0; i < el.mults.length; i += 1) {
         el.mults[i].classList.toggle('active', i === state.multIndex);
       }
+
+      if (el.mbTier2) el.mbTier2.classList.toggle('active', state.balls.length >= 2 || state.multiballTier >= 1);
+      if (el.mbTier3) el.mbTier3.classList.toggle('active', state.balls.length >= 3 || state.multiballTier >= 2);
+      if (el.mbTier5) el.mbTier5.classList.toggle('active-gold', state.balls.length >= 5 || state.wizardTimer > 0);
 
       el.statCombo.textContent = `${state.rampCombo}X`;
       el.statSpinner.textContent = String(state.spinnerRevs);
       el.statJackpots.textContent = String(state.jackpots);
       el.statBallsLive.textContent = String(state.balls.length);
 
+      const ebPct = Math.min(100, Math.round((state.score / SCORES.extraBallThreshold) * 100));
+      el.ebFill.style.width = `${ebPct}%`;
+      el.ebLabel.textContent = state.extraBallAwarded || ebPct >= 100 ? 'EARNED +1!' : `${ebPct}%`;
+
+      el.liveBase.textContent = fmt(state.baseScore);
+      el.liveCitadel.textContent = fmt(state.citadelScore);
+      el.liveRamps.textContent = fmt(state.rampScore);
+      if (state.wizardTimer > 0) {
+        el.liveWizard.textContent = `2X ACTIVE (${Math.ceil(state.wizardTimer)}S)`;
+        el.liveWizard.className = 'wiz-on';
+      } else {
+        el.liveWizard.textContent = `${Math.min(2, state.jackpots)}/2 JACKPOTS`;
+        el.liveWizard.className = 'wiz-off';
+      }
+
       const saveOn = state.ballSaveTimer > 0 && !state.tilted && state.mode !== MODE_OVER;
       el.badgeBallSave.className = `status-badge ${saveOn ? 'lit-cyan' : ''}`;
-      el.badgeBallSave.textContent = saveOn ? `BALL SAVE ${Math.ceil(state.ballSaveTimer)}S` : 'BALL SAVE OFF';
+      el.badgeBallSave.textContent = saveOn ? `SAVE ${Math.ceil(state.ballSaveTimer)}S` : 'SAVE OFF';
 
       el.badgeKickback.className = `status-badge ${state.kickbackLit ? 'lit-gold' : ''}`;
       el.badgeKickback.textContent = state.kickbackLit ? 'KICKBACK ON' : 'KICKBACK OFF';
@@ -144,7 +176,6 @@ export function createHudController(doc, handlers) {
         el.sumCitadel.textContent = fmt(state.citadelScore);
         el.sumRamps.textContent = fmt(state.rampScore);
         el.sumJackpots.textContent = String(state.jackpots);
-        el.sumMult.textContent = `${state.maxMultReached}X`;
         el.sumHigh.textContent = fmt(state.highScore);
       }
     },
